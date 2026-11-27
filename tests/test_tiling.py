@@ -44,3 +44,28 @@ def test_blank240_counts_near_white_as_blank():
     _, n_info, n_info240 = mt.select_tiles(img, 256, 36, mode=0)
     assert n_info == 2
     assert n_info240 == 1
+
+
+def test_tiles_are_sorted_darkest_first_and_keep_top36():
+    rng = np.random.default_rng(0)
+    img = np.full((256 * 7, 256 * 7, 3), 255, np.uint8)  # 49 tiles
+    levels = rng.permutation(np.arange(0, 245, 5))[:49].astype(np.uint8)
+    for k, v in enumerate(levels):
+        r, c = divmod(k, 7)
+        img[r * 256:(r + 1) * 256, c * 256:(c + 1) * 256] = v
+    tiles, n_info, _ = mt.select_tiles(img, 256, 36, mode=0)
+    means = tiles.reshape(36, -1).mean(1)
+    assert n_info == 49
+    assert (np.diff(means) >= 0).all()  # ascending pixel sum
+    assert means[-1] == np.sort(levels)[35]  # the 36 darkest are kept
+
+
+def test_png_roundtrip_is_lossless(tmp_path):
+    import cv2
+
+    rng = np.random.default_rng(1)
+    m = rng.integers(0, 256, (1536, 1536, 3), dtype=np.uint8)
+    p = tmp_path / "m.png"
+    cv2.imwrite(str(p), cv2.cvtColor(m, cv2.COLOR_RGB2BGR))
+    back = cv2.cvtColor(cv2.imread(str(p)), cv2.COLOR_BGR2RGB)
+    assert (back == m).all()

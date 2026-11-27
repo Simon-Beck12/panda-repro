@@ -63,6 +63,18 @@
 - 타일 규칙은 Model 1 규칙을 따른다: level 1, 256px × 36장, 6×6, mode 0과 mode 2(128px 이동) 두 세트, 픽셀 합 오름차순 선택, 흰색 패딩.
 - 저장 형식은 무손실 PNG로 한다.
 
+## 7. Fold (우리 방식, 2026-11-27 확정)
+- 원본 Model 1은 `StratifiedKFold(5, shuffle=True, random_state=42)`를 `isup_grade`로 층화해 썼다. 중복 슬라이드를 고려하지 않았다.
+- 원본 Model 2는 `duplicate_imgids_imghash_thres_090.csv`(2,121장, 631그룹, 최대 131장)로 중복 그룹을 같은 fold에 넣고, `MultilabelStratifiedKFold`(seed 1222)를 썼다.
+- 우리는 Model 1에도 그룹 기준을 적용해 `StratifiedGroupKFold(5, shuffle=True, random_state=42)`를 쓴다.
+  - 층화 라벨: `data_provider × isup_grade` (12개 범주)
+  - 그룹: level 2 썸네일의 phash(64비트, `imagehash.phash(hash_size=8)`), 해밍 거리 6 이하(유사도 1 − d/64 ≥ 0.90)인 쌍을 연결 요소(union-find)로 묶는다.
+  - 결과: 전체 8,293그룹(2장 이상 783그룹, 3,106장), 최대 그룹 197장, 20장 초과 17그룹. fold 간 등급 비율 차이 최대 0.09%p.
+  - 큰 그룹은 "가는 조직 띠" 모양 슬라이드가 연쇄로 이어진 것이다. 누수를 줄이는 쪽으로 넉넉하게 묶는 것을 택했다.
+  - phash는 중앙값 기준이라 1인 비트가 항상 32개이고, 그래서 해밍 거리는 짝수만 나온다(0.90 ⇔ d ≤ 6, 다음 단계는 d ≤ 4).
+- 결과 파일: `data/folds.csv` (image_id, fold, group, provider, isup; 10,616행; 읽기 전용, 다시 만들지 않는다). 만든 코드: `scripts/make_folds.py`.
+- 제외 슬라이드(`data/exclude.csv`, 1장)도 folds.csv에 남아 있다. 학습 코드에서 exclude.csv로 뺀다.
+
 ## 학습 코드 TODO (입력 전처리)
 - [ ] 모자이크를 `255 − x`로 반전한다. 원본은 흰 배경이 0이 되도록 바꾼다.
 - [ ] `/255`로 0~1 범위로 맞춘다. 원본에는 ImageNet 평균·표준편차 정규화가 없다. 쓸지 말지 따로 정한다.
