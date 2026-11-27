@@ -1,0 +1,37 @@
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+
+spec = importlib.util.spec_from_file_location(
+    "make_tiles", Path(__file__).resolve().parents[1] / "scripts" / "make_tiles.py"
+)
+mt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mt)
+
+
+def test_small_image_is_padded_with_white_tiles():
+    img = np.full((300, 300, 3), 255, np.uint8)
+    img[10:50, 10:50] = 0  # one dark patch
+    tiles, n_info = mt.select_tiles(img, tile=256, n_tiles=36, mode=0)
+    assert tiles.shape == (36, 256, 256, 3)
+    assert n_info == 1
+    assert tiles[0].min() == 0  # darkest tile first
+    assert (tiles[1:] == 255).all()
+
+
+def test_mode2_shifts_grid_by_half_tile():
+    img = np.full((512, 512, 3), 255, np.uint8)
+    img[256 - 8 : 256 + 8, 256 - 8 : 256 + 8] = 0  # patch on the mode-0 grid corner
+    _, n0 = mt.select_tiles(img, 256, 36, mode=0)
+    _, n2 = mt.select_tiles(img, 256, 36, mode=2)
+    assert n0 == 4  # patch split over 4 tiles
+    assert n2 == 1  # half-tile shift puts it inside one tile
+
+
+def test_mosaic_is_row_major_1536():
+    tiles = np.stack([np.full((256, 256, 3), i, np.uint8) for i in range(36)])
+    m = mt.mosaic(tiles)
+    assert m.shape == (1536, 1536, 3)
+    assert m[0, 256, 0] == 1  # second tile is to the right of the first
+    assert m[256, 0, 0] == 6  # seventh tile starts the second row
