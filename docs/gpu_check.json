@@ -1,0 +1,31 @@
+{
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "device": "NVIDIA GeForce RTX 5090",
+  "capability": [
+    12,
+    0
+  ],
+  "sm_120_in_arch_list": true,
+  "total_mem_GiB": 31.31,
+  "model": "timm efficientnet_b0 (random init)",
+  "input": "1536x1536, AMP fp16 + GradScaler, Adam, channels_last",
+  "amp_fwd_bwd_batch1_ok": true,
+  "batch1_peak_mem_GiB": 2.07,
+  "max_batch": 14,
+  "probe_peak_mem_GiB": {
+    "2": 4.05,
+    "4": 8.02,
+    "8": 15.91,
+    "12": 23.75,
+    "14": 27.68,
+    "15": "OOM",
+    "16": "OOM"
+  },
+  "train_img_per_s": {
+    "1": 45.7,
+    "4": 73.27,
+    "8": 72.86,
+    "14": 70.86
+  }
+}

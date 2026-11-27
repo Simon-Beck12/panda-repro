@@ -17,3 +17,6 @@ data/
 kaggle.json
 access_token
 .env
+
+# tmux debug logs
+tmux-*.log
