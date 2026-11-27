@@ -34,8 +34,16 @@ def read_level(path: Path, level: int) -> np.ndarray:
         return tif.pages[level].asarray()
 
 
+BLANK_MEAN = 240  # a tile whose mean pixel value is >= this counts as blank
+
+
 def select_tiles(img: np.ndarray, tile: int, n_tiles: int, mode: int):
-    """Return (tiles[n, tile, tile, 3], n_info) where n_info = non-white grid cells."""
+    """Return (tiles[n, tile, tile, 3], n_info, n_info240).
+
+    n_info    = grid cells that are not pure white (any pixel < 255)
+    n_info240 = grid cells whose mean pixel value is < BLANK_MEAN
+    A slide is "short" under a criterion when that count is < n_tiles.
+    """
     h, w, _ = img.shape
     extra = (tile * mode) // 2
     pad_h = (tile - h % tile) % tile + extra
@@ -50,13 +58,14 @@ def select_tiles(img: np.ndarray, tile: int, n_tiles: int, mode: int):
 
     sums = grid.reshape(len(grid), -1).sum(axis=1, dtype=np.int64)
     n_info = int((sums < tile * tile * 3 * 255).sum())
+    n_info240 = int((sums < tile * tile * 3 * BLANK_MEAN).sum())
 
     order = np.argsort(sums, kind="stable")[:n_tiles]
     tiles = grid[order]
     if len(tiles) < n_tiles:
         white = np.full((n_tiles - len(tiles), tile, tile, 3), 255, dtype=img.dtype)
         tiles = np.concatenate([tiles, white], axis=0)
-    return tiles, n_info
+    return tiles, n_info, n_info240
 
 
 def mosaic(tiles: np.ndarray) -> np.ndarray:
@@ -77,11 +86,12 @@ def process(job):
             out = cfg["out_dir"] / f"mode{mode}" / f"{image_id}.png"
             if out.exists():
                 raise FileExistsError(f"refusing to overwrite {out}")
-            tiles, n_info = select_tiles(img, cfg["tile"], cfg["n_tiles"], mode)
+            tiles, n_info, n_info240 = select_tiles(img, cfg["tile"], cfg["n_tiles"], mode)
             m = mosaic(tiles)
             if not cv2.imwrite(str(out), cv2.cvtColor(m, cv2.COLOR_RGB2BGR)):
                 raise IOError(f"cv2.imwrite failed: {out}")
             rec[f"n_info_mode{mode}"] = n_info
+            rec[f"n_info240_mode{mode}"] = n_info240
         rec["error"] = ""
     except Exception as e:  # recorded, reported at the end
         rec["error"] = f"{type(e).__name__}: {e}"
@@ -113,6 +123,9 @@ def main():
     ap.add_argument("--n-tiles", type=int, default=36)
     ap.add_argument("--modes", type=int, nargs="+", default=[0, 2])
     ap.add_argument("--workers", type=int, default=min(16, os.cpu_count() or 1))
+    ap.add_argument("--max-fail", type=int, default=-1,
+                    help="abort when failures exceed this (-1 = never abort)")
+    ap.add_argument("--progress-every", type=int, default=500)
     args = ap.parse_args()
 
     data = Path(args.data)
@@ -132,20 +145,41 @@ def main():
     jobs = [(i, cfg) for i in df.image_id]
 
     t0 = time.perf_counter()
+    recs, n_fail, aborted = [], 0, False
     with Pool(args.workers) as pool:
-        recs = list(pool.imap_unordered(process, jobs, chunksize=1))
+        for rec in pool.imap_unordered(process, jobs, chunksize=1):
+            recs.append(rec)
+            if rec["error"]:
+                n_fail += 1
+                print(f"FAIL {rec['image_id']}: {rec['error']}", flush=True)
+            if len(recs) % args.progress_every == 0:
+                el = time.perf_counter() - t0
+                print(f"[{time.strftime('%H:%M:%S')}] {len(recs)}/{len(jobs)} "
+                      f"failed={n_fail} elapsed={el:.0f}s", flush=True)
+            if 0 <= args.max_fail < n_fail:
+                aborted = True
+                pool.terminate()
+                break
     wall = time.perf_counter() - t0
 
-    res = df.merge(pd.DataFrame(recs), on="image_id", how="left")
+    res = df.merge(pd.DataFrame(recs), on="image_id", how="inner")
+    res["wall_s_total"] = round(wall, 1)
+    res["workers"] = args.workers
     res.to_csv(manifest_path, index=False)
 
-    n_fail = int((res["error"] != "").sum())
-    print(f"slides={len(res)} failed={n_fail} workers={args.workers} wall_s={wall:.1f}")
+    print(f"slides_done={len(res)}/{len(jobs)} failed={n_fail} workers={args.workers} "
+          f"wall_s={wall:.1f}")
     print(f"mean_s_per_slide(worker)={res['seconds'].mean():.2f} "
           f"slides_per_s(wall)={len(res) / wall:.2f}")
+    ok = res[res["error"] == ""]
     for mode in args.modes:
-        short = res[res[f"n_info_mode{mode}"] < args.n_tiles]
-        print(f"mode{mode}: slides with < {args.n_tiles} tissue tiles = {len(short)}")
+        for col, name in [(f"n_info_mode{mode}", "255"), (f"n_info240_mode{mode}", "240")]:
+            short = ok[ok[col] < args.n_tiles]
+            by = short.groupby("data_provider").size().to_dict()
+            print(f"mode{mode} short(<{args.n_tiles}, blank>={name}): {len(short)} {by}")
+    if aborted:
+        print(f"ABORTED: failures {n_fail} > max_fail {args.max_fail}")
+        raise SystemExit(2)
     if n_fail:
         print(res.loc[res["error"] != "", ["image_id", "error"]].to_string(index=False))
         raise SystemExit(1)
