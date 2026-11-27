@@ -284,3 +284,316 @@ def setup_matplotlib():
     plt.rcParams["axes.unicode_minus"] = False
     plt.rcParams["figure.dpi"] = 80
     return plt
+
+
+# ---------------------------------------------------------------- WSI primer (notebook 00)
+# Visualization helpers only. The tile-selection rule itself lives in scripts/make_tiles.py;
+# `grid_selection` recomputes the cell positions for drawing and `check_selection` proves that
+# it matches make_tiles.select_tiles and the saved PNG.
+PRIMER_GRADES = (0, 3, 5)
+
+
+def pick_primer_slides(seed: int = 42, root: Path | None = None) -> pd.DataFrame:
+    """One slide per provider x ISUP {0, 3, 5} from folds.csv (excluded / low-tissue slides skipped)."""
+    root = root or project_root()
+    folds = pd.read_csv(root / "data" / "folds.csv")
+    skip = set(pd.read_csv(root / "data" / "exclude.csv").image_id) | \
+        set(pd.read_csv(root / "data" / "low_tissue.csv").image_id)
+    c = folds[folds.isup.isin(PRIMER_GRADES) & ~folds.image_id.isin(skip)]
+    pick = c.groupby(["provider", "isup"], group_keys=False).sample(1, random_state=seed)
+    return pick.sort_values(["provider", "isup"]).reset_index(drop=True)
+
+
+def tiff_path(image_id: str, root: Path | None = None) -> Path:
+    return (root or project_root()) / "data" / "train_images" / f"{image_id}.tiff"
+
+
+def level_table(image_id: str) -> pd.DataFrame:
+    """Size, resolution and stored bytes of each pyramid level."""
+    import tifffile
+
+    p = tiff_path(image_id)
+    rows = []
+    with tifffile.TiffFile(p) as t:
+        h0 = t.pages[0].shape[0]
+        for lv, pg in enumerate(t.pages):
+            num, den = pg.tags["XResolution"].value
+            unit = pg.tags["ResolutionUnit"].value  # 3 = centimetre
+            um = (den / num) * (1e4 if int(unit) == 3 else 25.4e3)
+            rows.append({"level": lv, "높이(px)": pg.shape[0], "너비(px)": pg.shape[1],
+                         "축소 배율": round(h0 / pg.shape[0]), "µm/픽셀": round(um, 3),
+                         "화소 수(백만)": round(pg.shape[0] * pg.shape[1] / 1e6, 1),
+                         "압축 저장 크기(MB)": round(sum(pg.databytecounts) / 1e6, 2),
+                         "메모리에 펼친 크기(MB)": round(np.prod(pg.shape) / 1e6, 1)})
+    df = pd.DataFrame(rows)
+    df.attrs["file_mb"] = round(p.stat().st_size / 1e6, 2)
+    return df
+
+
+def read_region(image_id: str, level: int, y: int, x: int, h: int, w: int) -> np.ndarray:
+    """Read only the TIFF tiles that cover [y:y+h, x:x+w] of a level (never the whole level)."""
+    import tifffile
+
+    with tifffile.TiffFile(tiff_path(image_id)) as t:
+        pg, fh = t.pages[level], t.filehandle
+        # resolve these before seeking: their first access may read the file and move its position
+        decode, jpegtables = pg.decode, pg.jpegtables
+        offsets, counts = pg.dataoffsets, pg.databytecounts
+        th, tw = pg.tilelength, pg.tilewidth
+        H, W = pg.shape[:2]
+        across = -(-W // tw)
+        out = np.full((h, w, 3), 255, np.uint8)
+        for ty in range(max(y, 0) // th, min(y + h, H) // th + 1):
+            for tx in range(max(x, 0) // tw, min(x + w, W) // tw + 1):
+                i = ty * across + tx
+                if tx >= across or i >= len(offsets) or counts[i] == 0:
+                    continue
+                fh.seek(offsets[i])
+                data = fh.read(counts[i])
+                seg, _, _ = decode(data, i, jpegtables=jpegtables)
+                seg = seg[0]
+                y0, x0 = ty * th, tx * tw
+                sy0, sx0 = max(y, y0), max(x, x0)
+                sy1, sx1 = min(y + h, y0 + th, H), min(x + w, x0 + tw, W)
+                if sy1 > sy0 and sx1 > sx0:
+                    out[sy0 - y:sy1 - y, sx0 - x:sx1 - x] = seg[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0]
+    return out
+
+
+def read_level_img(image_id: str, level: int) -> np.ndarray:
+    import tifffile
+
+    with tifffile.TiffFile(tiff_path(image_id)) as t:
+        return t.pages[level].asarray()
+
+
+def shrink(img: np.ndarray, max_side: int = MAX_THUMB_SIDE):
+    """Downscale so the long side is <= max_side; returns (image, scale)."""
+    s = min(1.0, max_side / max(img.shape[:2]))
+    if s < 1:
+        img = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    return img, s
+
+
+def grid_selection(img: np.ndarray, tile: int = TILE, n_tiles: int = N_TILES, mode: int = 0) -> dict:
+    """Cell positions, pixel sums and the chosen cells, in the coordinates of `img` (level 1)."""
+    h, w, _ = img.shape
+    extra = (tile * mode) // 2
+    pad_h = (tile - h % tile) % tile + extra
+    pad_w = (tile - w % tile) % tile + extra
+    top, left = pad_h // 2, pad_w // 2
+    gh, gw = (h + pad_h) // tile, (w + pad_w) // tile
+    padded = np.pad(img, ((top, pad_h - top), (left, pad_w - left), (0, 0)), constant_values=255)
+    sums = padded.reshape(gh, tile, gw, tile, 3).sum(axis=(1, 3, 4), dtype=np.int64).ravel()
+    order = np.argsort(sums, kind="stable")[:n_tiles]
+    ys = (order // gw) * tile - top   # cell top-left in image coordinates
+    xs = (order % gw) * tile - left
+    return {"top": top, "left": left, "gh": gh, "gw": gw, "sums": sums, "order": order,
+            "ys": ys, "xs": xs, "tile": tile, "mode": mode, "shape": (h, w)}
+
+
+def _make_tiles_module(root: Path | None = None):
+    import importlib.util
+
+    p = (root or project_root()) / "scripts" / "make_tiles.py"
+    spec = importlib.util.spec_from_file_location("make_tiles", p)
+    mt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mt)
+    return mt
+
+
+def check_selection(image_id: str, img: np.ndarray, sel: dict) -> pd.DataFrame:
+    """Compare the drawn selection with make_tiles.select_tiles and the saved mosaic PNG."""
+    mt = _make_tiles_module()
+    tiles, n_info, n240 = mt.select_tiles(img, TILE, N_TILES, sel["mode"])
+    t = sel["tile"]
+    pad = np.pad(img, ((sel["top"], sel["gh"] * t - img.shape[0] - sel["top"]),
+                       (sel["left"], sel["gw"] * t - img.shape[1] - sel["left"]), (0, 0)),
+                 constant_values=255)
+    mine = np.stack([pad[y + sel["top"]:y + sel["top"] + t, x + sel["left"]:x + sel["left"] + t]
+                     for y, x in zip(sel["ys"], sel["xs"])])
+    png = project_root() / "data" / "tiles" / f"mode{sel['mode']}" / f"{image_id}.png"
+    saved = cv2.cvtColor(cv2.imread(str(png)), cv2.COLOR_BGR2RGB)
+    return pd.DataFrame([("그림의 36칸 = make_tiles.select_tiles", bool((mine == tiles).all())),
+                         ("select_tiles 모자이크 = 저장된 PNG", bool((mt.mosaic(tiles) == saved).all())),
+                         ("격자 칸 수", sel["gh"] * sel["gw"]),
+                         ("조직 칸 수(255 기준 / 240 기준)", f"{n_info} / {n240}")],
+                        columns=["확인", "결과"])
+
+
+def load_mosaic_png(image_id: str, mode: int = 0) -> np.ndarray:
+    png = project_root() / "data" / "tiles" / f"mode{mode}" / f"{image_id}.png"
+    return cv2.cvtColor(cv2.imread(str(png)), cv2.COLOR_BGR2RGB)
+
+
+def plot_pyramid_scale(lv: pd.DataFrame, thumb_l2: np.ndarray, ax):
+    """Level rectangles drawn to scale, each filled with the same slide picture."""
+    from matplotlib.patches import Rectangle
+
+    H0, W0 = int(lv["높이(px)"].iloc[0]), int(lv["너비(px)"].iloc[0])
+    x = 0
+    for r in lv.itertuples(index=False):
+        level, h, w, um = int(r[0]), int(r[1]), int(r[2]), r[4]
+        ax.imshow(thumb_l2, extent=(x, x + w, h, 0))
+        ax.add_patch(Rectangle((x, 0), w, h, fill=False, ec="k", lw=1))
+        ax.text(x + w / 2, H0 * 1.03, f"level {level}\n{w:,}×{h:,}px\n{um} µm/px",
+                ha="center", va="top", fontsize=10)
+        x += w + W0 * 0.6
+    ax.set_xlim(-W0 * 0.05, x - W0 * 0.3); ax.set_ylim(H0 * 1.22, -H0 * 0.02)
+    ax.set_aspect("equal"); ax.axis("off")
+
+
+def zoom_boxes(image_id: str, cy1: int, cx1: int, l1_half: int = 1024, l0_side: int = 1024):
+    """Crops centred on level-1 point (cy1, cx1): level 2 whole, level 1 window, level 0 window.
+
+    Returns list of (image, box_in_this_image_or_None, title).
+    """
+    l2 = read_level_img(image_id, 2)
+    # level 1 window (2*l1_half square) and level 0 window (l0_side square = l0_side/4 at level 1)
+    y1, x1 = cy1 - l1_half, cx1 - l1_half
+    w1 = read_region(image_id, 1, y1, x1, 2 * l1_half, 2 * l1_half)
+    y0, x0 = cy1 * 4 - l0_side // 2, cx1 * 4 - l0_side // 2
+    w0 = read_region(image_id, 0, y0, x0, l0_side, l0_side)
+    box2 = (x1 / 4, y1 / 4, 2 * l1_half / 4)                       # level-1 window seen at level 2
+    box1 = (l1_half - l0_side / 8, l1_half - l0_side / 8, l0_side / 4)  # level-0 window seen at level 1
+    return [(l2, box2, f"level 2 전체 ({l2.shape[1]}×{l2.shape[0]}px)"),
+            (w1, box1, f"level 1 일부 ({2 * l1_half}×{2 * l1_half}px)"),
+            (w0, None, f"level 0 일부 ({l0_side}×{l0_side}px)")]
+
+
+def plot_zoom(panels, axes):
+    from matplotlib.patches import Rectangle
+
+    for ax, (img, box, title) in zip(axes, panels):
+        small, s = shrink(img)
+        ax.imshow(small); ax.set_title(title, fontsize=10); ax.axis("off")
+        if box is not None:
+            x, y, side = box
+            ax.add_patch(Rectangle((x * s, y * s), side * s, side * s, fill=False, ec="red", lw=2))
+
+
+def plot_grid_selection(img: np.ndarray, sel: dict, ax, max_side: int = MAX_THUMB_SIDE,
+                        numbers: bool = True, color="red", crop_to_selection: bool = False):
+    """Level-1 image with the tile grid (grey) and the chosen cells (red, rank 1..36).
+
+    crop_to_selection: show only the bounding box of the chosen cells (+1 cell margin), so the
+    cells are drawn larger while the slide picture still stays <= max_side.
+    """
+    from matplotlib.patches import Rectangle
+
+    t = sel["tile"]
+    # view window in padded-grid coordinates (cells), then in image coordinates
+    if crop_to_selection:
+        r = (sel["ys"] + sel["top"]) // t
+        c = (sel["xs"] + sel["left"]) // t
+        r0, r1 = max(r.min() - 1, 0), min(r.max() + 2, sel["gh"])
+        c0, c1 = max(c.min() - 1, 0), min(c.max() + 2, sel["gw"])
+    else:
+        r0, r1, c0, c1 = 0, sel["gh"], 0, sel["gw"]
+    vy0, vy1 = r0 * t - sel["top"], r1 * t - sel["top"]
+    vx0, vx1 = c0 * t - sel["left"], c1 * t - sel["left"]
+    canvas = np.full((vy1 - vy0, vx1 - vx0, 3), 255, np.uint8)
+    sy0, sy1 = max(vy0, 0), min(vy1, img.shape[0])
+    sx0, sx1 = max(vx0, 0), min(vx1, img.shape[1])
+    canvas[sy0 - vy0:sy1 - vy0, sx0 - vx0:sx1 - vx0] = img[sy0:sy1, sx0:sx1]
+    small, s = shrink(canvas, max_side)
+    ax.imshow(small)
+    for k in range(r1 - r0 + 1):
+        ax.axhline(k * t * s, color="0.6", lw=0.4)
+    for k in range(c1 - c0 + 1):
+        ax.axvline(k * t * s, color="0.6", lw=0.4)
+    for rank, (y, x) in enumerate(zip(sel["ys"], sel["xs"]), 1):
+        px, py = (x - vx0) * s, (y - vy0) * s
+        ax.add_patch(Rectangle((px, py), t * s, t * s, fill=False, ec=color, lw=1.2))
+        if numbers:
+            ax.text(px + t * s / 2, py + t * s / 2, str(rank), color=color, fontsize=7,
+                    ha="center", va="center", fontweight="bold")
+    ax.set_xlim(0, small.shape[1]); ax.set_ylim(small.shape[0], 0)
+    ax.axis("off")
+
+
+def plot_mosaic_ranks(m: np.ndarray, ax, max_side: int = MAX_THUMB_SIDE):
+    small, s = shrink(m, max_side)
+    ax.imshow(small)
+    t = TILE * s
+    for k in range(N_TILES):
+        r, c = divmod(k, 6)
+        ax.text(c * t + 6, r * t + 6, str(k + 1), color="red", fontsize=7, ha="left", va="top",
+                fontweight="bold")
+    for k in range(7):
+        ax.axhline(k * t, color="w", lw=0.6); ax.axvline(k * t, color="w", lw=0.6)
+    ax.axis("off")
+
+
+def plot_sum_hist(sel: dict, ax, tile: int = TILE):
+    sums = sel["sums"] / 1e6
+    white = tile * tile * 3 * 255 / 1e6
+    cut = sums[sel["order"][-1]]
+    ax.hist(sums, bins=60, color="#4C72B0")
+    ax.set_yscale("log")
+    ax.axvline(cut, color="red", lw=2, label=f"36번째 칸 = {cut:.2f}M")
+    ax.axvline(white, color="0.4", ls="--", lw=1, label=f"완전한 흰색 = {white:.2f}M")
+    ax.set_xlabel("칸의 픽셀 합 (백만, 256×256×3 값의 합)"); ax.set_ylabel("칸 수 (로그)")
+    ax.legend()
+
+
+def plot_mode_shift(img: np.ndarray, sel0: dict, sel2: dict, ax, crop=None, max_side=MAX_THUMB_SIDE):
+    """Mode 0 (blue) and mode 2 (orange) grid lines over a level-1 crop (y, x, side)."""
+    y, x, side = crop
+    region = img[max(y, 0):y + side, max(x, 0):x + side]
+    small, s = shrink(region, max_side)
+    ax.imshow(small)
+    t = sel0["tile"]
+    for sel, c, lab in [(sel0, "#1f77b4", "mode 0"), (sel2, "#ff7f0e", "mode 2")]:
+        for k in range(sel["gh"] + 1):
+            v = (k * t - sel["top"] - y) * s
+            if 0 <= v <= side * s:
+                ax.axhline(v, color=c, lw=1.5)
+        for k in range(sel["gw"] + 1):
+            v = (k * t - sel["left"] - x) * s
+            if 0 <= v <= side * s:
+                ax.axvline(v, color=c, lw=1.5, label=lab if k == 0 else None)
+    ax.plot([], [], color="#1f77b4", label="mode 0 격자"); ax.plot([], [], color="#ff7f0e", label="mode 2 격자")
+    handles, labels = ax.get_legend_handles_labels()
+    keep = [(h, l) for h, l in zip(handles, labels) if "격자" in l]
+    ax.legend(*zip(*keep), loc="upper right", fontsize=8)
+    ax.set_xlim(0, small.shape[1]); ax.set_ylim(small.shape[0], 0); ax.axis("off")
+
+
+def best_tissue_tile(image_id: str, mode: int = 0) -> tuple[int, np.ndarray]:
+    """Selected tile with the most tissue that has no ink (rank index 0-based, tile image)."""
+    from panda_repro.ink import split_tiles, tile_ink
+
+    m = load_mosaic_png(image_id, mode)
+    t = tile_ink(m)
+    ok = np.nonzero(~t["ink"])[0]
+    k = int(ok[np.argmax(t["fg_frac"][ok])]) if len(ok) else 0
+    return k, split_tiles(m)[k]
+
+
+def plot_six(pick: pd.DataFrame, plt):
+    """Row 1: level-2 slide thumbnails, row 2: their mode-0 mosaics."""
+    fig, ax = plt.subplots(2, len(pick), figsize=(3 * len(pick), 7.2))
+    for k, (_, r) in enumerate(pick.iterrows()):
+        ax[0, k].imshow(shrink(read_level_img(r.image_id, 2), 384)[0])
+        ax[0, k].set_title(f"{r.provider} ISUP {r.isup}\n{r.image_id[:8]}", fontsize=9)
+        ax[1, k].imshow(shrink(load_mosaic_png(r.image_id), 384)[0])
+        ax[1, k].set_title("모자이크 (mode 0)", fontsize=9)
+    for a in ax.flat:
+        a.axis("off")
+    plt.tight_layout(); plt.show()
+
+
+def plot_glands(pick: pd.DataFrame, plt):
+    """One no-ink, most-tissue selected tile per slide (rows: provider, cols: ISUP)."""
+    provs = sorted(pick.provider.unique())
+    fig, ax = plt.subplots(len(provs), len(PRIMER_GRADES), figsize=(4 * len(PRIMER_GRADES), 4.4 * len(provs)),
+                           squeeze=False)
+    for i, pv in enumerate(provs):
+        for j, g in enumerate(PRIMER_GRADES):
+            r = pick[(pick.provider == pv) & (pick.isup == g)].iloc[0]
+            k, tile = best_tissue_tile(r.image_id)
+            ax[i, j].imshow(tile); ax[i, j].axis("off")
+            ax[i, j].set_title(f"{pv} ISUP {g} | {r.image_id[:8]} 칸 {k + 1}", fontsize=9)
+    fig.suptitle("참고용, 병리 판독 아님 (level 1, 256×256px ≈ 0.5mm 폭)", color="crimson")
+    plt.tight_layout(); plt.show()
