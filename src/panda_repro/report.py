@@ -151,6 +151,24 @@ def short_table(man: pd.DataFrame, modes=(0, 2), n_tiles: int = N_TILES) -> pd.D
     return t
 
 
+def tiles_dir_summary(tiles_dir: Path, modes=(0, 2)) -> pd.DataFrame:
+    rows = []
+    for m in modes:
+        files = list((tiles_dir / f"mode{m}").glob("*.png"))
+        rows.append((f"mode{m}", len(files), sum(f.stat().st_size for f in files)))
+    df = pd.DataFrame(rows, columns=["세트", "PNG 수", "bytes"])
+    df.loc[len(df)] = ["합계", df["PNG 수"].sum(), df["bytes"].sum()]
+    df["GB"] = (df.pop("bytes") / 1e9).round(2)
+    return df.set_index("세트")
+
+
+def short_rate_by_grade(man: pd.DataFrame, col: str = "n_info240_mode0",
+                        n_tiles: int = N_TILES) -> pd.DataFrame:
+    t = pd.crosstab(man.isup_grade, man.data_provider,
+                    values=(man[col] < n_tiles), aggfunc="mean")
+    return (t * 100).round(1).rename_axis(columns=f"못 채움 비율(%) {col}")
+
+
 def short_list(man: pd.DataFrame, col: str, n_tiles: int = N_TILES) -> pd.DataFrame:
     cols = ["image_id", "data_provider", "isup_grade", "level_h", "level_w", col]
     return man[man[col] < n_tiles][cols].sort_values(col).reset_index(drop=True)
