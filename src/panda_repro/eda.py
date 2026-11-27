@@ -172,8 +172,8 @@ def show_group_members(folds, feat, group, n=8, seed=0, plt=None):
 
 
 def show_pen(pen, n=12, seed=0, plt=None):
-    x = pen.groupby("pen_color", group_keys=False).apply(
-        lambda d: d.sample(min(len(d), n // 3), random_state=seed))
+    x = pd.concat([d.sample(min(len(d), n // 3), random_state=seed)
+                   for _, d in pen.groupby("pen_color")])
     if len(x) < n:
         x = pd.concat([x, pen.drop(x.index).sample(n - len(x), random_state=seed)])
     fig, ax = plt.subplots(3, 4, figsize=(14, 11))
