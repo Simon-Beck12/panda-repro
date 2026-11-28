@@ -14,6 +14,10 @@ Kaggle PANDA (Prostate cANcer graDe Assessment) 1위 솔루션 재현.
 - 학습 입력: 원본은 만드는 코드가 공개되지 않은 `train_256_36/*.npz`를 썼다. 우리는 같은 타일 규칙으로 만든 mode 0 memmap 캐시(`data/cache/`)를 쓰고, BGR 변환 → `255 − x` → 증강 → `/255` 순서로 넣는다(반전·BGR은 원본의 다른 코드 경로를 근거로 한 추정).
 - mixup 짝 선택: 원본 `np.random.random_integers(0, len(df))`는 범위를 1 넘는 버그가 있어, 학습 세트 안에서 균등하게 고르도록 고쳤다.
 - 증강: albumentations 0.4.1 → 2.0.8. `Cutout`은 같은 동작의 `CoarseDropout`으로, 테두리가 생기는 증강은 `border_mode=cv2.BORDER_REFLECT_101`을 명시했다. 설정 전체 비교는 `docs/model1_train_config.md`.
+- Model 2(B1) 대체안 세 가지 (사용자 결정, 자세한 내용은 `docs/model2_train_config.md`):
+  - 모델 가중치: efficientnet_pytorch 대신 timm `tf_efficientnet_b1.aa_in1k`(Model 1과 같은 이유). 원본 가중치와 수치가 같은지는 확인하지 못했다.
+  - fp16: apex O1 대신 PyTorch 내장 AMP(`torch.autocast` fp16 + `GradScaler`). apex는 별도 빌드가 필요하고 유지보수가 끊겼다.
+  - final_1 증강: albumentations 2.x에서 지정할 수 없는 두 값을 뺐다. `ElasticTransform`의 `alpha_affine=3.6`, `OpticalDistortion`의 `shift_limit=0.1`. 나머지 값은 원본 그대로다.
 - 학습 제외: `data/exclude.csv`(완전한 흰색 1장). 조직 적은 슬라이드(`data/low_tissue.csv`, 231장)와 펜 자국 의심(`data/pen_suspect.csv`)은 목록만 두고 제외하지 않는다.
 
 ## 학습용 캐시

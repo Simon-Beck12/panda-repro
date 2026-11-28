@@ -35,6 +35,13 @@
 | 검증 | 증강 없음, mode 0, 10칸 손실 + 앞 5칸 손실, 앞 5칸 sigmoid 합 반올림으로 QWK(전체·기관별) | 같음 | 같음 | 같음 | trainer.py 100–162 |
 | fold | `train-5kfold.csv`: 중복 그룹(imghash 0.90 CSV)을 같은 fold에 두고 `MultilabelStratifiedKFold(5, seed 1222)`를 Gleason 점수 × 기관으로 층화. fold 번호 1~5 | 같은 fold, 제출에는 fold **1·4·5**만 사용 | `data/folds.csv`(phash 그룹 + StratifiedGroupKFold, ISUP × 기관 층화, fold 0~4) | 승인됨 (프로젝트 공통 fold). 층화 기준(Gleason 대 ISUP)과 그룹 방식이 원본과 다름 | data_process/s00_make_k_fold.py 39–97, submitted_notebook.ipynb (`for k in [1, 4, 5]`) |
 
+## 1-1. 타일 순서 섞기가 실제로 꺼져 있던 근거
+- 설정(`src/configs/final_1.yaml` 18–20, `final_2.yaml`도 같은 줄)의 키 이름은 `random_tile_train: True`, `random_rotate_tile: False`, `random_tile_white: False`다.
+- Dataset(`src/dataset.py` 159–162)은 학습 단계에서 `conf_dataset.random_tile`, `conf_dataset.rotate_tile`, `conf_dataset.random_tile_white`를 읽는다. 앞의 두 키는 설정에 없다.
+- 설정은 `addict.Dict`로 읽는다(`src/factory.py` 7, 152–155, `docker/requirements.txt` 2: addict 2.2.1). addict는 없는 키에 접근하면 오류 대신 빈 `Dict`를 돌려주고, 빈 `Dict`는 거짓이다.
+- 그래서 `tile_augmentation`(`src/dataset.py` 32, 43)의 `if random_rotate and ...`, `if random_tile and ...` 조건이 항상 거짓이 되어 타일 회전·순서 섞기가 실행되지 않는다. `random_tile_white`는 키가 맞지만 값이 False다.
+- 우리 구현은 이 실제 동작(셋 다 끔)을 따른다.
+
 ## 2. 입력 타일: 새 캐시가 필요하다
 
 - 지금 캐시 `data/cache/tiles_mode0.npy`는 Model 1용(256px × 36장, 행 우선, mode 0)이라 Model 2에 쓸 수 없다.
@@ -62,7 +69,7 @@
    - 결과 `..._removed_noise_thresh_rad_13_08_ka_15_10.csv`를 final_2가 읽는다(final_2.yaml 18).
 4. **제거 대상**: 제거된 슬라이드는 학습 CSV 자체에서 빠지므로 **학습과 검증 양쪽에서** 빠진다. fold는 `kfold` 열 그대로 쓴다(dataset.py 182–185).
 
-## 4. 필수 차이 요약 (사용자 결정 필요)
+## 4. 필수 차이 요약 (2026-11-28 사용자 결정: 1·2는 제안대로, 3은 대체안 A)
 
 1. **모델 가중치**: efficientnet_pytorch 대신 timm `tf_efficientnet_b1.aa_in1k`(Model 1 결정과 같은 이유). 원본 가중치와 수치가 같은지는 확인하지 못한다.
 2. **fp16 방식**: apex O1 대신 PyTorch 내장 AMP(fp16 autocast + GradScaler).
