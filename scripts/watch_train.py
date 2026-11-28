@@ -3,6 +3,8 @@
 Rules (2026-11-28 instruction for fold 0, 20 epochs):
   - any NaN/inf in train.log iteration losses or in log.csv train_loss / val_loss -> stop
   - from epoch 10 on, validation QWK < 0.70 -> stop
+Optional (2026-11-29, Model 2 final_1): --gpu-temp-max T stops when nvidia-smi GPU temperature >= T (C).
+Defaults keep the Model 1 behaviour (no temperature check).
 Stopping = SIGTERM to the train process. Every check result is appended to <run>/watch.log.
 
 Usage: uv run python scripts/watch_train.py --run outputs/model1/fold0_seed42_ep20 --pid <PID>
@@ -16,6 +18,8 @@ import signal
 import time
 from pathlib import Path
 
+import subprocess
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +32,15 @@ def alive(pid: int) -> bool:
         return True
     except OSError:
         return False
+
+
+def gpu_temp():
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=5).stdout.strip().splitlines()[0]
+        return float(out)
+    except Exception:
+        return None
 
 
 def check(run: Path):
@@ -59,6 +72,7 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--pid", type=int, required=True)
     ap.add_argument("--interval", type=float, default=30)
+    ap.add_argument("--gpu-temp-max", type=float, default=None, help="stop if GPU temperature >= this (C)")
     args = ap.parse_args()
     run = ROOT / args.run
     out = open(run / "watch.log", "a")
@@ -68,14 +82,24 @@ def main():
         print(line, flush=True)
         out.write(line + "\n"); out.flush()
 
-    note(f"watching pid {args.pid}: stop if non-finite loss, or qwk < {QWK_MIN} from epoch {QWK_FROM_EPOCH}")
+    extra = f", or GPU temp >= {args.gpu_temp_max:g}C" if args.gpu_temp_max else ""
+    note(f"watching pid {args.pid}: stop if non-finite loss, or qwk < {QWK_MIN} from epoch {QWK_FROM_EPOCH}{extra}")
+    t_max = None
     while alive(args.pid):
         reason = check(run)
+        if args.gpu_temp_max:
+            t = gpu_temp()
+            if t is not None:
+                t_max = t if t_max is None else max(t_max, t)
+                if t >= args.gpu_temp_max:
+                    reason = f"GPU temperature {t:g}C >= {args.gpu_temp_max:g}C"
         if reason:
             note(f"STOP: {reason} -> SIGTERM {args.pid}")
             os.kill(args.pid, signal.SIGTERM)
             return
         time.sleep(args.interval)
+    if t_max is not None:
+        note(f"max GPU temperature seen: {t_max:g}C")
     note("train process ended; final check: " + (check(run) or "ok"))
 
 
