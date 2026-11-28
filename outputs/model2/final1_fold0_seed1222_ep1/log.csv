@@ -1,0 +1,2 @@
+epoch,lr,train_loss,val_loss,val_loss5,acc,qwk,qwk_k,qwk_r,train_s,val_s,epoch_s,train_img_per_s,gpu_img_per_s,data_wait_s,data_wait_pct,val_data_wait_pct,gpu_util_mean,gpu_mem_max_mb,max_alloc_gb
+1,3e-05,0.4281750692284992,0.3085801423353664,0.33048046096149136,43.94724446537918,0.7148559431730354,0.6844321548728753,0.6500411010205772,250.2,16.8,267.0,33.9,34.1,1.1,0.4,9.8,92.6,23241.0,17.02
