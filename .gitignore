@@ -20,3 +20,6 @@ access_token
 
 # tmux debug logs
 tmux-*.log
+
+# model weights (outputs/ logs and OOF are committed)
+outputs/**/*.pth
