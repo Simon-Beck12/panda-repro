@@ -12,3 +12,4 @@
 | 2026-11-28 | 0 WSI 입문 노트북 | 슬라이드 6장(기관 2 × ISUP 0/3/5, seed 42), level 0 0.503µm/px(karolinska), 격자 720칸 중 36칸 = select_tiles = 저장 PNG 일치, mode 2 이동 128px, 그림 7개 | notebooks/00_wsi_primer.ipynb | b6e60ba |
 | 2026-11-28 | 기록 정리 | 01~04 빌드 스크립트 유실(임시 경로에 저장했음). 00, 05 빌드 스크립트는 대화 기록으로 다시 만들어 scripts/notebooks/에 둠(커밋된 노트북과 첫 셀 외 동일) | - | ea8997d |
 | 2026-11-28 | 2-3 memmap 캐시 100장 시험 | PNG와 픽셀 차이 0(mode 0·2 각 100장), 1 프로세스 cold PNG 35.9 / memmap 84.5 img/s, 8 프로세스 cold 185.9 / 835.7 img/s, 전체 예상 150.3GB | notebooks/05_pen_tiles.ipynb | ea8997d |
+| 2026-11-28 | 2-4 mode 0 전체 memmap 캐시 | 75.1GB, 10,616행(excluded 1), 55.3초(16 프로세스), 무작위 200장 PNG 대비 최대 절대차 0 | notebooks/06_cache_full.ipynb | 5f9a222 |
