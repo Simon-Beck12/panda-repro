@@ -1,4 +1,6 @@
-"""Diagnose Dataset throughput: is it OpenCV thread contention inside DataLoader workers?
+"""Note: written for the float32-item Dataset (before uint8 items); kept as the record of that diagnosis.
+
+Diagnose Dataset throughput: is it OpenCV thread contention inside DataLoader workers?
 
 Order matters: OpenCV threading is disabled in the parent first (cv2.setNumThreads(0)) and the
 single-process per-step timing runs only AFTER all DataLoader tests, because forking workers after

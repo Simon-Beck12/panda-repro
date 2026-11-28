@@ -12,6 +12,7 @@ import timm
 import torch
 import torch.nn as nn
 
+from panda_repro.dataset import prepare_batch
 from panda_repro.metrics import qwk
 
 MODEL_NAME = "tf_efficientnet_b0.aa_in1k"
@@ -51,32 +52,46 @@ def preds_from_logits(logits: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def train_epoch(model, loader, optimizer, criterion, device, log_every: int = 200, log=print):
+    """One epoch. Returns (mean loss, images, seconds, seconds waiting for the DataLoader).
+
+    Wait = time blocked in next(loader). loss.item() synchronizes the GPU every step, so the rest
+    of each step is GPU work (+ host-to-device copy).
+    """
     model.eval()  # original Model 1 trains in eval mode (BN statistics frozen, dropout off)
-    losses, n_img, t0 = [], 0, time.perf_counter()
-    for it, (x, y) in enumerate(loader, 1):
-        x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+    losses, n_img, wait, t0 = [], 0, 0.0, time.perf_counter()
+    it = iter(loader)
+    for step in range(1, len(loader) + 1):
+        tw = time.perf_counter()
+        batch = next(it)
+        wait += time.perf_counter() - tw
+        x, y = prepare_batch(batch, device)
         optimizer.zero_grad()
         loss = criterion(model(x), y)
         loss.backward()
         optimizer.step()
         losses.append(loss.item())
         n_img += len(x)
-        if it % log_every == 0:
-            log(f"  it {it}/{len(loader)} loss {np.mean(losses[-100:]):.4f} "
-                f"{n_img / (time.perf_counter() - t0):.1f} img/s")
-    return float(np.mean(losses)), n_img, time.perf_counter() - t0
+        if step % log_every == 0:
+            el = time.perf_counter() - t0
+            log(f"  it {step}/{len(loader)} loss {np.mean(losses[-100:]):.4f} "
+                f"{n_img / el:.1f} img/s, data wait {100 * wait / el:.1f}%")
+    return float(np.mean(losses)), n_img, time.perf_counter() - t0, wait
 
 
 @torch.no_grad()
 def val_epoch(model, loader, criterion, device):
     model.eval()
-    losses, logits, t0 = [], [], time.perf_counter()
-    for x, y in loader:
-        x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+    losses, logits, wait, t0 = [], [], 0.0, time.perf_counter()
+    it = iter(loader)
+    for _ in range(len(loader)):
+        tw = time.perf_counter()
+        batch = next(it)
+        wait += time.perf_counter() - tw
+        x, y = prepare_batch(batch, device)
         out = model(x)
         losses.append(criterion(out, y).item())
         logits.append(out.float().cpu().numpy())
-    return float(np.mean(losses)), np.concatenate(logits), time.perf_counter() - t0
+    return float(np.mean(losses)), np.concatenate(logits), time.perf_counter() - t0, wait
 
 
 def val_metrics(rows, logits) -> dict:

@@ -2,7 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from panda_repro.dataset import MosaicDataset, load_index, ordinal_label, split_fold, train_transform
+import torch
+
+from panda_repro.dataset import (MosaicDataset, collate_mix, load_index, ordinal_label, prepare_batch,
+                                 split_fold, to_model_input, train_transform)
 from panda_repro.train_lib import lr_at_epoch, preds_from_logits
 
 
@@ -34,14 +37,61 @@ def test_dataset_refuses_excluded_rows(tmp_path):
         MosaicDataset(tmp_path, idx)
 
 
-def test_item_is_bgr_inverted_scaled(tmp_path):
+def test_item_is_bgr_inverted_uint8(tmp_path):
     imgs, _ = make_cache(tmp_path)
     ds = MosaicDataset(tmp_path, load_index(tmp_path))
-    x, y = ds[1]  # row 1 = s1, isup 1
-    assert x.shape == (3, 256, 256) and str(x.dtype) == "torch.float32"
-    expect = (255 - imgs[1][..., ::-1]).astype(np.float32).transpose(2, 0, 1) / 255
-    assert np.allclose(x.numpy(), expect)
-    assert y.tolist() == [1, 0, 0, 0, 0]
+    img, y, img2, y2, lam = ds[1]  # row 1 = s1, isup 1
+    assert img.shape == (256, 256, 3) and img.dtype == torch.uint8
+    assert (img.numpy() == 255 - imgs[1][..., ::-1]).all()
+    assert y.tolist() == [1, 0, 0, 0, 0] and img2 is None and y2 is None and lam == 1.0
+
+
+def reference_pipeline(a_rgb, b_rgb, lam, transform_a, transform_b):
+    """Original order in float64: BGR -> 255 - x -> augment -> mixup -> / 255 -> CHW."""
+    a = transform_a(to_model_input(a_rgb)).astype(np.float64)
+    if b_rgb is None:
+        x = a
+    else:
+        b = transform_b(to_model_input(b_rgb)).astype(np.float64)
+        x = a * lam + b * (1 - lam)
+    return (x / 255.0).transpose(2, 0, 1)
+
+
+@pytest.mark.parametrize("device", ["cpu"] + (["cuda"] if torch.cuda.is_available() else []))
+def test_gpu_mixup_matches_reference_order(tmp_path, device):
+    """uint8 items + prepare_batch == float reference of the original order (max abs diff <= 1e-6)."""
+    imgs, _ = make_cache(tmp_path)
+    rng = np.random.default_rng(0)
+    flip = lambda x: x[:, ::-1]  # deterministic stand-ins for the two augmentations
+    rot = lambda x: np.rot90(x).copy()
+    lams = [0.0, 0.37, 0.999, 1.0]
+    items, refs = [], []
+    for n, lam in enumerate(lams):
+        a, b = imgs[n], imgs[(n + 2) % len(imgs)]
+        ta = torch.from_numpy(np.ascontiguousarray(flip(to_model_input(a))))
+        tb = torch.from_numpy(np.ascontiguousarray(rot(to_model_input(b))))
+        ya, yb = ordinal_label(n), ordinal_label(5 - n)
+        if n == 3:  # one item without mixup
+            items.append((ta, torch.from_numpy(ya), None, None, 1.0))
+            refs.append((reference_pipeline(a, None, 1.0, flip, rot), ya))
+        else:
+            items.append((ta, torch.from_numpy(ya), tb, torch.from_numpy(yb), lam))
+            refs.append((reference_pipeline(a, b, lam, flip, rot), ya * lam + yb * (1 - lam)))
+    x, y = prepare_batch(collate_mix(items), torch.device(device))
+    assert x.shape == (4, 3, 256, 256) and x.dtype == torch.float32
+    for k, (rx, ry) in enumerate(refs):
+        assert np.abs(x[k].cpu().numpy() - rx).max() <= 1e-6
+        assert np.abs(y[k].cpu().numpy() - ry).max() <= 1e-6
+
+
+def test_collate_sends_second_image_only_for_mixed(tmp_path):
+    make_cache(tmp_path)
+    ds = MosaicDataset(tmp_path, load_index(tmp_path), transform=train_transform(), mixup_p=1.0)
+    b = collate_mix([ds[0], ds[1]])
+    assert b["x1"].shape == (2, 256, 256, 3) and b["x2"].shape[0] == 2 and len(b["lam"]) == 2
+    ds0 = MosaicDataset(tmp_path, load_index(tmp_path))
+    b0 = collate_mix([ds0[0], ds0[1]])
+    assert b0["x2"].shape[0] == 0 and len(b0["mix_idx"]) == 0
 
 
 def test_ordinal_label_and_preds():
@@ -53,9 +103,9 @@ def test_ordinal_label_and_preds():
 def test_train_transform_and_mixup_shapes(tmp_path):
     make_cache(tmp_path)
     ds = MosaicDataset(tmp_path, load_index(tmp_path), transform=train_transform(), mixup_p=1.0)
-    x, y = ds[0]
-    assert x.shape == (3, 256, 256) and 0 <= float(x.min()) and float(x.max()) <= 1
-    assert y.shape == (5,) and 0 <= float(y.min()) and float(y.max()) <= 1
+    x, y = prepare_batch(collate_mix([ds[0], ds[3]]), torch.device("cpu"))
+    assert x.shape == (2, 3, 256, 256) and 0 <= float(x.min()) and float(x.max()) <= 1
+    assert y.shape == (2, 5) and 0 <= float(y.min()) and float(y.max()) <= 1
 
 
 def test_lr_schedule_matches_warmup_cosine():

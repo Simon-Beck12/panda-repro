@@ -1,8 +1,11 @@
 """Model 1 training data: memmap mosaics -> preprocessed, augmented tensors.
 
-Pipeline per item (see docs/model1_train_config.md):
-  cache row (RGB uint8) -> BGR -> 255 - x (white background becomes 0) -> albumentations
-  -> optional mixup (train only) -> float32 / 255 -> CHW tensor
+Pipeline (see docs/model1_train_config.md):
+  worker: cache row (RGB uint8) -> BGR -> 255 - x (white background becomes 0) -> albumentations
+          -> uint8 HWC item; for mixup (train only, p=0.3) also a second augmented image and lambda
+  GPU   : `prepare_batch` -> float32, mixup lam*a + (1-lam)*b in float32 -> / 255 -> NCHW
+Workers return uint8 (7 MB/image) instead of float32 (28 MB/image): the float32 transfer from
+workers to the main process limited throughput (outputs/diag_dataset_ipc.csv).
 Label: 5-dim ordinal vector, first `isup` entries are 1.
 Rows with index.csv `excluded == True` are never used.
 """
@@ -88,16 +91,44 @@ class MosaicDataset(Dataset):
         return img
 
     def __getitem__(self, k: int):
-        img = self._image(k)
-        label = ordinal_label(self.rows.isup[k])
+        """(img uint8 HWC, label, img2 or None, label2 or None, lam). img2 is set only for mixup."""
+        img = torch.from_numpy(np.ascontiguousarray(self._image(k)))
+        label = torch.from_numpy(ordinal_label(self.rows.isup[k]))
         if self.transform is not None and self.mixup_p > 0 and np.random.rand() < self.mixup_p:
             j = np.random.randint(len(self.rows))  # original: random_integers(0, len) (off by one)
-            img2 = self._image(j)
-            gamma = np.random.beta(1, 1)
-            img = (img * gamma + img2 * (1 - gamma)).astype(np.uint8)
-            label = label * gamma + ordinal_label(self.rows.isup[j]) * (1 - gamma)
-        x = torch.from_numpy(img.astype(np.float32).transpose(2, 0, 1) / 255.0)
-        return x, torch.from_numpy(label.astype(np.float32))
+            img2 = torch.from_numpy(np.ascontiguousarray(self._image(j)))
+            lam = float(np.random.beta(1, 1))
+            return img, label, img2, torch.from_numpy(ordinal_label(self.rows.isup[j])), lam
+        return img, label, None, None, 1.0
+
+
+def collate_mix(batch) -> dict:
+    """Stack uint8 images; second images only for the mixed items (keeps transfer small)."""
+    x1 = torch.stack([b[0] for b in batch])
+    y1 = torch.stack([b[1] for b in batch])
+    mix = [i for i, b in enumerate(batch) if b[2] is not None]
+    if mix:
+        x2 = torch.stack([batch[i][2] for i in mix])
+        y2 = torch.stack([batch[i][3] for i in mix])
+    else:
+        x2 = x1.new_empty((0,) + tuple(x1.shape[1:]))
+        y2 = y1.new_empty((0, y1.shape[1]))
+    return {"x1": x1, "y1": y1, "x2": x2, "y2": y2,
+            "mix_idx": torch.tensor(mix, dtype=torch.long),
+            "lam": torch.tensor([batch[i][4] for i in mix], dtype=torch.float32)}
+
+
+def prepare_batch(batch: dict, device) -> tuple[torch.Tensor, torch.Tensor]:
+    """On `device`: uint8 -> float32, mixup in float32, / 255, NHWC -> NCHW. Returns (x, y)."""
+    x = batch["x1"].to(device, non_blocking=True).float()
+    y = batch["y1"].to(device, non_blocking=True).clone()
+    if len(batch["mix_idx"]):
+        idx = batch["mix_idx"].to(device, non_blocking=True)
+        lam = batch["lam"].to(device, non_blocking=True)
+        x2 = batch["x2"].to(device, non_blocking=True).float()
+        x[idx] = x[idx] * lam.view(-1, 1, 1, 1) + x2 * (1 - lam.view(-1, 1, 1, 1))
+        y[idx] = y[idx] * lam.view(-1, 1) + batch["y2"].to(device, non_blocking=True) * (1 - lam.view(-1, 1))
+    return (x / 255.0).permute(0, 3, 1, 2).contiguous(), y
 
 
 def worker_init(worker_id: int):

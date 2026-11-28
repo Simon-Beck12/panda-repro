@@ -1,4 +1,6 @@
-"""Second diagnosis: is the main process (worker -> main transfer of float32 tensors) the bottleneck?
+"""Note: written for the float32-item Dataset (before uint8 items); kept as the record of that diagnosis.
+
+Second diagnosis: is the main process (worker -> main transfer of float32 tensors) the bottleneck?
 
 Variants with 8 workers (fold 0 train rows, batch 3):
   float32 + pin_memory     : current Dataset output (28 MB per image)
