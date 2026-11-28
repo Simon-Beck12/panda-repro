@@ -10,3 +10,5 @@
 | 2026-11-27 | 2-1 제외 목록·중복 그룹·5-fold 고정 | 제외 1장, 조직 적음 231장, 그룹(거리 ≤ 6) 783개/최대 197장, fold 간 등급 차이 0.09%p, 펜 의심 629장, pytest 31 통과 | notebooks/04_folds_eda.ipynb | 51fd9a9 |
 | 2026-11-27 | 2-2 펜 잉크 타일 선택 비율 (mode 0) | 펜 의심 629장: 잉크 타일 평균 12.58/36(35.0%), 순위 0 잉크 69.2%, 절반 이상 잉크 131장 / control: 0.46/36(1.3%) | notebooks/05_pen_tiles.ipynb | 6614ca3 |
 | 2026-11-28 | 0 WSI 입문 노트북 | 슬라이드 6장(기관 2 × ISUP 0/3/5, seed 42), level 0 0.503µm/px(karolinska), 격자 720칸 중 36칸 = select_tiles = 저장 PNG 일치, mode 2 이동 128px, 그림 7개 | notebooks/00_wsi_primer.ipynb | b6e60ba |
+| 2026-11-28 | 기록 정리 | 01~04 빌드 스크립트 유실(임시 경로에 저장했음). 00, 05 빌드 스크립트는 대화 기록으로 다시 만들어 scripts/notebooks/에 둠(커밋된 노트북과 첫 셀 외 동일) | - | ea8997d |
+| 2026-11-28 | 2-3 memmap 캐시 100장 시험 | PNG와 픽셀 차이 0(mode 0·2 각 100장), 1 프로세스 cold PNG 35.9 / memmap 84.5 img/s, 8 프로세스 cold 185.9 / 835.7 img/s, 전체 예상 150.3GB | notebooks/05_pen_tiles.ipynb | ea8997d |
