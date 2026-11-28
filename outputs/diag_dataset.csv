@@ -1,0 +1,13 @@
+test,variant,workers,img_per_s,ms_per_img
+loader,default threads,4,39.5,
+loader,1 thread,4,39.0,
+loader,default threads,8,42.5,
+loader,1 thread,8,40.4,
+loader,default threads,12,39.3,
+loader,1 thread,12,36.5,
+loader,default threads,16,38.3,
+loader,1 thread,16,37.1,
+1 process step,read (cv2 threads=1),0,,3.8
+1 process step,bgr_invert (cv2 threads=1),0,,8.8
+1 process step,augment (cv2 threads=1),0,,23.5
+1 process step,to_float_tensor (cv2 threads=1),0,,7.0
