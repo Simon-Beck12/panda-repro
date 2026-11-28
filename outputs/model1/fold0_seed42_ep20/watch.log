@@ -1,0 +1,4 @@
+15:23:26 watching pid 75906: stop if non-finite loss, or qwk < 0.7 from epoch 10
+15:23:56 train process ended; final check: ok
+15:24:22 watching pid 75922: stop if non-finite loss, or qwk < 0.7 from epoch 10
+16:51:22 train process ended; final check: ok
