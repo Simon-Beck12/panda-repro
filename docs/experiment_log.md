@@ -14,3 +14,4 @@
 | 2026-11-28 | 2-3 memmap 캐시 100장 시험 | PNG와 픽셀 차이 0(mode 0·2 각 100장), 1 프로세스 cold PNG 35.9 / memmap 84.5 img/s, 8 프로세스 cold 185.9 / 835.7 img/s, 전체 예상 150.3GB | notebooks/05_pen_tiles.ipynb | ea8997d |
 | 2026-11-28 | 2-4 mode 0 전체 memmap 캐시 | 75.1GB, 10,616행(excluded 1), 55.3초(16 프로세스), 무작위 200장 PNG 대비 최대 절대차 0 | notebooks/06_cache_full.ipynb | 5f9a222 |
 | 2026-11-28 | 3-1 B0 학습 코드·1 epoch 시험 (fold 0) | Dataset 4/8/12 workers 38→83 / 39→107 / 42→106 img/s(uint8 출력), 1 epoch 263초, fp32 GPU 34.4 img/s(1-2 AMP 73.3), GPU 98%, 대기 0.4%, 검증 QWK 0.620 | notebooks/07_train_smoke.ipynb | a3c1a9a |
+| 2026-11-28 | 3-2 fold 0 전체 학습 (20 epoch, fp32) | 검증 QWK 0.891 (karolinska 0.888 / radboud 0.867), 정확도 68.7%, 87.6분, 34.7 img/s, 대기 0.4%, 멈춤 조건 해당 없음 | notebooks/08_fold0_full.ipynb | 6c5fa00 |
