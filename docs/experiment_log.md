@@ -21,3 +21,4 @@
 | 2026-11-29 | 3-4 C1: 노이즈 제거 목록(440장)으로 B0 재학습 | **결론: 증강 난수 미고정으로 효과 미확인.** 남은 10,175장 QWK C1 0.9222 vs C0 0.9213 (+0.0009; karolinska +0.0031, radboud −0.0006), 전체 10,615장 C1 0.8866 vs C0 0.8871, 5 fold 7.08시간 | notebooks/12_c1_retrain.ipynb | 93c39de |
 | 2026-11-29 | 3-5 C0·C1 원본 추론(mode 0·2 + TTA 12) 재예측 | **결론: 증강 난수 미고정으로 효과 미확인.** 남은 10,175장 C1 0.9287 vs C0 0.9269 (+0.0018; karolinska +0.0028, radboud +0.0019), 전체 10,615장 C1 0.8933 vs C0 0.8925, TTA로 모든 값 +0.006~0.009, 예측 72분 | notebooks/12_c1_retrain.ipynb | bd13507 |
 | 2026-11-29 | 4-3 final_2 학습 계획·channels_last 시험 | 5 fold 추정 9.3시간(channels_last 6.2시간), 1 epoch 268.8초→179.3초(1.50배), 로짓 최대 차 0.016, 증강 난수 미고정 발견(전역 seed로 재현 0/5) | notebooks/13_final2_plan.ipynb | fff9811 |
+| 2026-11-30 | 4-4 final_2 증강 구현·재현성 확인 | 같은 seed 1 epoch 2회 결과 완전 일치(로짓 차 0, 가중치 텐서 513개 차 0), 1 epoch 242/238초, 5 fold 추정 10.0시간, B1 wandb 10 step 기록 확인, pytest 61 통과 | notebooks/14_final2_augment.ipynb | fd405b2 |
