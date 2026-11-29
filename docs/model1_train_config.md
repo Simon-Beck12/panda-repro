@@ -21,7 +21,7 @@
 | 증강 | `ShiftScaleRotate(scale 0.25, rotate 180, p 0.5)`, `OneOf[HSV(0.2,0.2,0.2,p .5), BrightnessContrast(0.2,0.2,p .5)] p .9`, `Cutout(36개, 128px, fill 0, p .5)`, `Transpose`, `VerticalFlip`, `HorizontalFlip` (각 p .5), albumentations 0.4.1 | albumentations 2.0.8로 같은 값. `Cutout` → `CoarseDropout(num_holes_range=(36,36), hole 128×128, fill 0)`. 테두리가 생기는 `ShiftScaleRotate`는 `border_mode=cv2.BORDER_REFLECT_101`을 명시(0.4.1 기본값, 2.x 기본은 0=검정 채움) | 동등 (API 이름·기본값만 맞춤) | 430–442, req 3 |
 | 검증 | 증강 없음, `sigmoid` 합을 반올림, QWK(전체·기관별) | 같음 | 같음 | 496–522 |
 | fold | `StratifiedKFold(5, seed 42)`, ISUP 층화 | `data/folds.csv`(StratifiedGroupKFold, phash 그룹, 기관×ISUP 층화) | 승인됨 | docs/original_summary.md 7절 |
-| seed | `torch.manual_seed(42)`, `np.random.seed(42)` | 같음 + 인자로 바꿀 수 있게 | 같음 | 97–100 |
+| seed / cudnn | `torch.manual_seed(42)`, `np.random.seed(42)`, `cudnn.deterministic = True`, `cudnn.benchmark = False` | seed는 같음(인자로 바꿀 수 있게). cudnn은 설정하지 않음(PyTorch 기본값: deterministic False, benchmark False) | **차이**: deterministic을 켜지 않았다(표 작성 때 놓침, 2026-11-29 발견). C0와 C1을 같은 조건으로 비교하려고 C1도 끈 채 학습(사용자 결정). benchmark는 원본과 같다 | 97–100 |
 | 추론 후처리 | mode 0과 mode 2 평균, hflip TTA, 기본 임계값 0.5·1.5·…·4.5로 반올림, Model 2와 0.5:0.5 평균 | 학습 단계에서는 해당 없음(나중에 추론 코드에서) | – | submitted_notebook.ipynb |
 
 ## 필수 차이 요약 (2026-11-28 사용자 결정: 아래 대체안으로 진행)
