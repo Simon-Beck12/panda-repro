@@ -3,7 +3,10 @@
 Settings follow the original Model 1 (docs/model1_train_config.md); only fold, seed and the
 number of epochs to run are arguments. The lr schedule is always the 30-epoch one.
 
-Outputs (refuses to overwrite): outputs/model1/fold{F}_seed{S}_ep{E}/
+Optional (C1): --remove-list <csv with image_id> drops those slides from train and valid (original noise
+removal); --out-root sets the output root (default outputs/model1). Defaults reproduce the C0 runs exactly.
+
+Outputs (refuses to overwrite): <out-root>/fold{F}_seed{S}_ep{E}/
   config.json   settings and environment
   log.csv       one row per epoch: lr, losses, acc, qwk (all / karolinska / radboud), times,
                 data-wait share (time blocked on the DataLoader), GPU img/s excluding wait, GPU use
@@ -27,7 +30,8 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
-from panda_repro.dataset import MIXUP_P, MosaicDataset, collate_mix, split_fold, train_transform, worker_init
+from panda_repro.dataset import (MIXUP_P, MosaicDataset, collate_mix, load_remove_ids, split_fold,
+                                 train_transform, worker_init)
 from panda_repro.train_lib import (CFG, GpuSampler, Model1Net, lr_at_epoch, preds_from_logits,
                                    train_epoch, val_epoch, val_metrics)
 
@@ -41,9 +45,11 @@ def main():
     ap.add_argument("--epochs", type=int, default=CFG["save_epoch"], help="epochs to run (original: 20)")
     ap.add_argument("--cache", default="data/cache")
     ap.add_argument("--num-workers", type=int, default=CFG["num_workers"])
+    ap.add_argument("--remove-list", default=None, help="csv with image_id column: slides dropped from train and valid")
+    ap.add_argument("--out-root", default="outputs/model1")
     args = ap.parse_args()
 
-    out = ROOT / "outputs" / "model1" / f"fold{args.fold}_seed{args.seed}_ep{args.epochs}"
+    out = ROOT / args.out_root / f"fold{args.fold}_seed{args.seed}_ep{args.epochs}"
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")
     out.mkdir(parents=True)
@@ -57,10 +63,12 @@ def main():
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     device = torch.device("cuda")
     cache = ROOT / args.cache
-    tr, va = split_fold(cache, args.fold)
+    drop = load_remove_ids(ROOT / args.remove_list if args.remove_list else None)
+    tr, va = split_fold(cache, args.fold, drop)
     cfg = CFG | {"fold": args.fold, "seed": args.seed, "epochs_run": args.epochs, "cache": args.cache,
                  "num_workers": args.num_workers, "n_train": len(tr), "n_valid": len(va),
-                 "labels": "train.csv (not denoised)", "torch": torch.__version__,
+                 "labels": f"train.csv minus {len(drop)} slides in {args.remove_list}" if drop else "train.csv (not denoised)",
+                 "remove_list": args.remove_list, "n_removed_total": len(drop), "torch": torch.__version__,
                  "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(0)}
     (out / "config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False))
     log(f"fold {args.fold} seed {args.seed}: train {len(tr)} / valid {len(va)} -> {out}")

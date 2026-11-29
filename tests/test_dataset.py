@@ -113,3 +113,13 @@ def test_lr_schedule_matches_warmup_cosine():
     assert lr_at_epoch(2) == pytest.approx(1e-4)
     assert lr_at_epoch(31) == pytest.approx(0.0, abs=1e-12)
     assert lr_at_epoch(16) == pytest.approx(1e-4 * (1 + np.cos(np.pi * 14 / 29)) / 2)
+
+
+def test_split_fold_drop_ids(tmp_path):
+    make_cache(tmp_path)
+    tr0, va0 = split_fold(tmp_path, 0)
+    tr1, va1 = split_fold(tmp_path, 0, None)
+    assert tr0.equals(tr1) and va0.equals(va1)  # default unchanged
+    tr, va = split_fold(tmp_path, 0, {"s0", "s1"})
+    assert "s0" not in set(va.image_id) and "s1" not in set(tr.image_id)
+    assert len(tr) + len(va) == len(tr0) + len(va0) - 2

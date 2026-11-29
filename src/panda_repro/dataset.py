@@ -56,8 +56,17 @@ def load_index(cache_dir: Path) -> pd.DataFrame:
     return idx[~idx.excluded].reset_index(drop=True)
 
 
-def split_fold(cache_dir: Path, fold: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_remove_ids(path: Path | None) -> set:
+    """image_ids of a noise-removal list (csv with an image_id column); empty set if path is None."""
+    return set() if path is None else set(pd.read_csv(path).image_id)
+
+
+def split_fold(cache_dir: Path, fold: int, drop_ids: set | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(train rows, valid rows) of a fold. drop_ids (e.g. a noise-removal list) leave both train and valid,
+    as in the original, where removed slides are dropped from the training CSV itself."""
     idx = load_index(cache_dir)
+    if drop_ids:
+        idx = idx[~idx.image_id.isin(drop_ids)]
     return (idx[idx.fold != fold].reset_index(drop=True),
             idx[idx.fold == fold].reset_index(drop=True))
 
