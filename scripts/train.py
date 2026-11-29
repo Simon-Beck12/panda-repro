@@ -6,6 +6,10 @@ number of epochs to run are arguments. The lr schedule is always the 30-epoch on
 Optional (C1): --remove-list <csv with image_id> drops those slides from train and valid (original noise
 removal); --out-root sets the output root (default outputs/model1). Defaults reproduce the C0 runs exactly.
 
+Optional logging: --wandb sends per-epoch metrics and the config to Weights & Biases (default off; local files in
+data/wandb/, gitignored; the API key comes from the user's own wandb login and is never stored in the repo).
+--max-steps N (testing only) keeps the first N batches of train and valid rows.
+
 Outputs (refuses to overwrite): <out-root>/fold{F}_seed{S}_ep{E}/
   config.json   settings and environment
   log.csv       one row per epoch: lr, losses, acc, qwk (all / karolinska / radboud), times,
@@ -47,6 +51,9 @@ def main():
     ap.add_argument("--num-workers", type=int, default=CFG["num_workers"])
     ap.add_argument("--remove-list", default=None, help="csv with image_id column: slides dropped from train and valid")
     ap.add_argument("--out-root", default="outputs/model1")
+    ap.add_argument("--wandb", action="store_true", help="log to Weights & Biases (default off)")
+    ap.add_argument("--wandb-project", default="panda-repro")
+    ap.add_argument("--max-steps", type=int, default=None, help="testing only: limit train/valid to N batches")
     args = ap.parse_args()
 
     out = ROOT / args.out_root / f"fold{args.fold}_seed{args.seed}_ep{args.epochs}"
@@ -65,13 +72,24 @@ def main():
     cache = ROOT / args.cache
     drop = load_remove_ids(ROOT / args.remove_list if args.remove_list else None)
     tr, va = split_fold(cache, args.fold, drop)
+    if args.max_steps:
+        tr, va = tr.head(args.max_steps * CFG["batch_size"]), va.head(args.max_steps * CFG["batch_size"])
     cfg = CFG | {"fold": args.fold, "seed": args.seed, "epochs_run": args.epochs, "cache": args.cache,
                  "num_workers": args.num_workers, "n_train": len(tr), "n_valid": len(va),
                  "labels": f"train.csv minus {len(drop)} slides in {args.remove_list}" if drop else "train.csv (not denoised)",
                  "remove_list": args.remove_list, "n_removed_total": len(drop), "torch": torch.__version__,
-                 "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(0)}
+                 "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(0),
+                 "max_steps": args.max_steps, "wandb": args.wandb}
     (out / "config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False))
     log(f"fold {args.fold} seed {args.seed}: train {len(tr)} / valid {len(va)} -> {out}")
+    wb = None
+    if args.wandb:
+        import wandb
+        wb_dir = ROOT / "data" / "wandb"
+        wb_dir.mkdir(parents=True, exist_ok=True)
+        wb = wandb.init(project=args.wandb_project, dir=str(wb_dir), config=cfg, job_type="train",
+                        group=Path(args.out_root).name, name=f"{Path(args.out_root).name}/{out.name}")
+        log(f"wandb run: {wb.name} ({wb.url})")
 
     ds_tr = MosaicDataset(cache, tr, transform=train_transform(), mixup_p=MIXUP_P)
     ds_va = MosaicDataset(cache, va)
@@ -108,6 +126,8 @@ def main():
                    "max_alloc_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2)}
             rows.append(row)
             pd.DataFrame(rows).to_csv(out / "log.csv", index=False)
+            if wb is not None:
+                wb.log(row, step=epoch)
             log(" ".join(f"{k} {v:.5g}" if isinstance(v, float) else f"{k} {v}" for k, v in row.items()))
 
             raw, pred = preds_from_logits(logits)
@@ -119,6 +139,8 @@ def main():
                 torch.save(model.state_dict(), out / f"model_epoch{epoch}.pth")
     finally:
         pd.DataFrame(gpu.stop(), columns=["t_s", "util_pct", "mem_mb"]).to_csv(out / "gpu.csv", index=False)
+        if wb is not None:
+            wb.finish()
         logf.close()
 
 

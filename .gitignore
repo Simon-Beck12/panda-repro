@@ -23,3 +23,6 @@ tmux-*.log
 
 # model weights (outputs/ logs and OOF are committed)
 outputs/**/*.pth
+
+# wandb local run files (also kept under data/wandb/)
+wandb/

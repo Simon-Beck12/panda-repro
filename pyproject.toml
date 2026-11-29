@@ -18,6 +18,7 @@ dependencies = [
     "timm>=1.0.31",
     "torch>=2.11.0",
     "torchvision>=0.26.0",
+    "wandb>=0.31.2",
 ]
 
 [project.scripts]
