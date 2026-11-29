@@ -66,3 +66,33 @@ def plot_isup_by_provider(c0, axes):
                          ).reindex(range(6), fill_value=0)
         t.plot.bar(ax=a, rot=0, color=["#8C8C8C", "#C44E52", "#4C72B0"])
         a.set_xlabel("ISUP"); a.set_ylabel("비율 (%)"); a.set_title(f"{pv}: ISUP 분포")
+
+
+# ---- section 3-2: original inference (mode 0 + mode 2 average, TTA 12) ------------------------------------
+def load_tta():
+    c0t = pd.read_csv(C0 / "oof_tta_all_10615.csv")
+    c1t = pd.read_csv(C1 / "oof_tta_all_10615.csv")
+    abc_t = pd.read_csv(C1 / "qwk_abc_tta.csv")
+    return c0t, c1t, abc_t
+
+
+def abc_compare(abc, abc_t) -> pd.DataFrame:
+    """a/b/c QWK with the training-time prediction (mode 0, no TTA) next to the original inference."""
+    a = abc.set_index("평가")[["n", "전체", "karolinska", "radboud"]]
+    b = abc_t.set_index("평가")[["전체", "karolinska", "radboud"]]
+    t = pd.concat([a, b.add_suffix(" (TTA)")], axis=1)
+    for c in ("전체", "karolinska", "radboud"):
+        t[f"{c} 변화"] = t[f"{c} (TTA)"] - t[c]
+    return t.round(4)
+
+
+def plot_abc(abc, abc_t, ax):
+    labels = ["(a) C1 남은", "(b) C1 전체", "(c) C0 남은"]
+    x = np.arange(3); w = 0.38
+    ax.bar(x - w / 2, abc["전체"], w, color="#9DB4D8", label="mode 0, TTA 없음")
+    ax.bar(x + w / 2, abc_t["전체"], w, color="#4C72B0", label="mode 0·2 + TTA 12")
+    for xi, (v1, v2) in enumerate(zip(abc["전체"], abc_t["전체"])):
+        ax.text(xi - w / 2, v1, f"{v1:.4f}", ha="center", va="bottom", fontsize=8)
+        ax.text(xi + w / 2, v2, f"{v2:.4f}", ha="center", va="bottom", fontsize=8)
+    ax.set_xticks(x); ax.set_xticklabels(labels); ax.set_ylim(0.85, 0.95); ax.set_ylabel("QWK (전체)")
+    ax.set_title("추론 방식별 a·b·c QWK"); ax.legend(fontsize=8)
