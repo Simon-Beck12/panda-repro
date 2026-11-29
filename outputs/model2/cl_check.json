@@ -1,0 +1,32 @@
+{
+ "eval_fp32": {
+  "max_abs_logit_diff_cl_vs_nchw": 0.016344964504241943,
+  "max_abs_logit_diff_nchw_vs_nchw": 0.0,
+  "max_abs_raw_diff_cl_vs_nchw": 0.01039576530456543,
+  "changed_isup_pred": 1,
+  "n": 60
+ },
+ "eval_amp_fp16": {
+  "max_abs_logit_diff_cl_vs_nchw": 0.015625,
+  "max_abs_logit_diff_nchw_vs_nchw": 0.0,
+  "max_abs_raw_diff_cl_vs_nchw": 0.008169174194335938,
+  "changed_isup_pred": 0,
+  "n": 60
+ },
+ "train_step_amp": {
+  "loss_nchw": 0.09964802116155624,
+  "loss_channels_last": 0.1000567302107811,
+  "loss_nchw_repeat": 0.09964802116155624,
+  "grad_rel_diff_cl_vs_nchw": 0.05419677868485451,
+  "grad_rel_diff_nchw_repeat": 0.0
+ },
+ "augmentation_rng": {
+  "identical_outputs_with_same_global_seeds": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ }
+}

@@ -6,6 +6,10 @@ Outputs (refuses to overwrite): outputs/model2/final1_fold{F}_seed{S}_ep{E}/
   config.json, log.csv (per epoch), oof.csv (validation logits of the last epoch, mode 0, no TTA),
   gpu.csv, train.log, model_latest.pth (weights of the last epoch; gitignored)
 
+Options (defaults reproduce the final_1 runs): --config final2 (final_2 augmentation and name), --remove-list <csv>
+(slides dropped from train and valid), --out-root (default outputs/model2), --channels-last (memory format only),
+--wandb / --wandb-group (metrics to Weights & Biases; local files in data/wandb/).
+
 Usage: uv run python scripts/train_m2.py --fold 0 --epochs 1
 """
 
@@ -22,8 +26,9 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from panda_repro.dataset import worker_init
-from panda_repro.dataset_m2 import M2Dataset, final1_transform, load_rows, split_fold
-from panda_repro.train_m2_lib import (CFG_FINAL1, GpuSampler, Model2Net, isup_from_logits, lr_at_epoch,
+from panda_repro.dataset import load_remove_ids
+from panda_repro.dataset_m2 import M2Dataset, final1_transform, final2_transform, load_rows, split_fold
+from panda_repro.train_m2_lib import (CFG_FINAL1, CFG_FINAL2, GpuSampler, Model2Net, isup_from_logits, lr_at_epoch,
                                       train_epoch, val_epoch, val_metrics)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,10 +40,18 @@ def main():
     ap.add_argument("--seed", type=int, default=CFG_FINAL1["seed"])
     ap.add_argument("--epochs", type=int, default=CFG_FINAL1["n_epochs"], help="epochs to run (original: 30)")
     ap.add_argument("--num-workers", type=int, default=CFG_FINAL1["num_workers"])
+    ap.add_argument("--config", choices=["final1", "final2"], default="final1")
+    ap.add_argument("--remove-list", default=None, help="csv with image_id: slides dropped from train and valid")
+    ap.add_argument("--out-root", default="outputs/model2")
+    ap.add_argument("--channels-last", action="store_true", help="channels_last memory format (speed only)")
+    ap.add_argument("--wandb", action="store_true", help="log to Weights & Biases (default off)")
+    ap.add_argument("--wandb-project", default="panda-repro")
+    ap.add_argument("--wandb-group", default=None)
     args = ap.parse_args()
-    cfg = CFG_FINAL1
+    cfg = CFG_FINAL2 if args.config == "final2" else CFG_FINAL1
+    transform = final2_transform() if args.config == "final2" else final1_transform()
 
-    out = ROOT / "outputs" / "model2" / f"final1_fold{args.fold}_seed{args.seed}_ep{args.epochs}"
+    out = ROOT / args.out_root / f"{args.config}_fold{args.fold}_seed{args.seed}_ep{args.epochs}"
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")
     out.mkdir(parents=True)
@@ -55,15 +68,21 @@ def main():
     device = torch.device("cuda")
     cache = ROOT / "data" / "cache"
     rows = load_rows(cache, ROOT / "data" / "train.csv")
+    drop = load_remove_ids(ROOT / args.remove_list if args.remove_list else None)
+    if drop:
+        rows = rows[~rows.image_id.isin(drop)].reset_index(drop=True)
     tr, va = split_fold(rows, args.fold)
     meta = cfg | {"fold": args.fold, "seed": args.seed, "epochs_run": args.epochs, "num_workers": args.num_workers,
-                  "n_train": len(tr), "n_valid": len(va), "labels": "train.csv (original labels)",
-                  "augment": "final_1 (substitute A: alpha_affine / shift_limit dropped)",
+                  "n_train": len(tr), "n_valid": len(va),
+                  "labels": f"train.csv minus {len(drop)} slides in {args.remove_list}" if drop else "train.csv (original labels)",
+                  "remove_list": args.remove_list, "n_removed_total": len(drop), "channels_last": args.channels_last,
+                  "augment": ("final_2 (Cutout -> CoarseDropout)" if args.config == "final2"
+                              else "final_1 (substitute A: alpha_affine / shift_limit dropped)"),
                   "torch": torch.__version__, "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(0)}
     (out / "config.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     log(f"final_1 fold {args.fold} seed {args.seed}: train {len(tr)} / valid {len(va)} -> {out}")
 
-    ds_tr = M2Dataset(cache, tr, transform=final1_transform(), mode_aug=True)
+    ds_tr = M2Dataset(cache, tr, transform=transform, mode_aug=True)
     ds_va = M2Dataset(cache, va, fixed_mode=0)
     dl_tr = DataLoader(ds_tr, batch_size=cfg["batch_size"], shuffle=True, num_workers=args.num_workers,
                        worker_init_fn=worker_init, pin_memory=True, drop_last=True)
@@ -71,6 +90,17 @@ def main():
                        worker_init_fn=worker_init, pin_memory=True)
 
     model = Model2Net(pretrained=True).to(device)
+    if args.channels_last:
+        model = model.to(memory_format=torch.channels_last)
+    wb = None
+    if args.wandb:
+        import wandb
+        wb_dir = ROOT / "data" / "wandb"
+        wb_dir.mkdir(parents=True, exist_ok=True)
+        group = args.wandb_group or Path(args.out_root).name
+        wb = wandb.init(project=args.wandb_project, dir=str(wb_dir), config=meta, job_type="train", group=group,
+                        name=f"{group}/{out.name}")
+        log(f"wandb run: {wb.name} ({wb.url})")
     criterion = nn.BCEWithLogitsLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=lr_at_epoch(1), amsgrad=False)
     scaler = torch.amp.GradScaler("cuda")
@@ -84,8 +114,10 @@ def main():
             torch.cuda.reset_peak_memory_stats()
             n0 = len(gpu.samples)
             tr_loss, n_img, tr_s, tr_wait = train_epoch(model, dl_tr, optimizer, scaler, criterion, device,
-                                                        grad_acc=cfg["grad_acc"], log=log)
-            va_loss, va_loss5, logits, va_s, va_wait = val_epoch(model, dl_va, criterion, device)
+                                                        grad_acc=cfg["grad_acc"], log=log,
+                                                        channels_last=args.channels_last)
+            va_loss, va_loss5, logits, va_s, va_wait = val_epoch(model, dl_va, criterion, device,
+                                                                 channels_last=args.channels_last)
             met = val_metrics(va, logits)
             util = [u for _, u, _ in gpu.samples[n0:]]
             mem = [m for _, _, m in gpu.samples[n0:]]
@@ -99,6 +131,8 @@ def main():
                    "max_alloc_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2)}
             hist.append(row)
             pd.DataFrame(hist).to_csv(out / "log.csv", index=False)
+            if wb is not None:
+                wb.log(row, step=epoch)
             log(" ".join(f"{k} {v:.5g}" if isinstance(v, float) else f"{k} {v}" for k, v in row.items()))
             raw, pred = isup_from_logits(logits)
             oof = va[["image_id", "fold", "provider", "isup", "gleason_score"]].assign(pred_raw=raw, pred=pred, epoch=epoch)
@@ -108,6 +142,8 @@ def main():
         torch.save(model.state_dict(), out / "model_latest.pth")
     finally:
         pd.DataFrame(gpu.stop(), columns=["t_s", "util_pct", "mem_mb"]).to_csv(out / "gpu.csv", index=False)
+        if wb is not None:
+            wb.finish()
         logf.close()
 
 

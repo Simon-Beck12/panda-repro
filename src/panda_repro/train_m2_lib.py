@@ -27,6 +27,11 @@ CFG_FINAL1 = {  # src/configs/final_1.yaml
 }
 
 
+CFG_FINAL2 = CFG_FINAL1 | {  # src/configs/final_2.yaml: same training settings, cleaned labels, different augmentation
+    "name": "final_2", "labels": "final_1 OOF noise list (radboud [1.3,0.8,0.8,0.8,0.8,1.3], karolinska [1.5,1.0,1.0,1.0,1.0,1.5])",
+}
+
+
 class GeM(nn.Module):
     def __init__(self, p: float = 3.0, eps: float = 1e-6):
         super().__init__()
@@ -74,7 +79,7 @@ def lr_at_epoch(epoch: int, cfg: dict = CFG_FINAL1) -> float:
 
 
 def train_epoch(model, loader, optimizer, scaler, criterion, device, grad_acc: int = 2,
-                log_every: int = 200, log=print):
+                log_every: int = 200, log=print, channels_last: bool = False):
     """AMP fp16, gradient accumulation (loss / grad_acc, step every grad_acc batches, like Lightning 0.8)."""
     model.train()
     losses, n_img, wait, t0 = [], 0, 0.0, time.perf_counter()
@@ -84,7 +89,7 @@ def train_epoch(model, loader, optimizer, scaler, criterion, device, grad_acc: i
         tw = time.perf_counter()
         batch = next(it)
         wait += time.perf_counter() - tw
-        x, y = prepare_batch(batch, device)
+        x, y = prepare_batch(batch, device, channels_last)
         with torch.autocast("cuda", dtype=torch.float16):
             loss = criterion(model(x).float(), y)
         scaler.scale(loss / grad_acc).backward()
@@ -102,7 +107,7 @@ def train_epoch(model, loader, optimizer, scaler, criterion, device, grad_acc: i
 
 
 @torch.no_grad()
-def val_epoch(model, loader, criterion, device):
+def val_epoch(model, loader, criterion, device, channels_last: bool = False):
     model.eval()
     losses, losses5, logits, wait, t0 = [], [], [], 0.0, time.perf_counter()
     it = iter(loader)
@@ -110,7 +115,7 @@ def val_epoch(model, loader, criterion, device):
         tw = time.perf_counter()
         batch = next(it)
         wait += time.perf_counter() - tw
-        x, y = prepare_batch(batch, device)
+        x, y = prepare_batch(batch, device, channels_last)
         with torch.autocast("cuda", dtype=torch.float16):
             out = model(x).float()
         losses.append(criterion(out, y).item())

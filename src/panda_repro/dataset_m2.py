@@ -110,7 +110,9 @@ class M2Dataset(Dataset):
         return torch.from_numpy(np.ascontiguousarray(img)), torch.from_numpy(y)
 
 
-def prepare_batch(batch, device):
+def prepare_batch(batch, device, channels_last: bool = False):
+    """uint8 NHWC -> float32 / 255 NCHW (contiguous, or channels_last memory format if requested)."""
     x, y = batch
-    x = x.to(device, non_blocking=True).float().div_(255.0).permute(0, 3, 1, 2).contiguous()
+    x = x.to(device, non_blocking=True).float().div_(255.0).permute(0, 3, 1, 2)
+    x = x.contiguous(memory_format=torch.channels_last) if channels_last else x.contiguous()
     return x, y.to(device, non_blocking=True)
