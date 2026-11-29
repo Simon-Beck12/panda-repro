@@ -1,0 +1,51 @@
+{
+ "a": "data/f2_repro/run1/final2_fold0_seed1222_ep1",
+ "b": "data/f2_repro/run2/final2_fold0_seed1222_ep1",
+ "config_equal": true,
+ "metrics_a": {
+  "epoch": 1.0,
+  "lr": 3e-05,
+  "train_loss": 0.4295276318380304,
+  "val_loss": 0.26754333517271606,
+  "val_loss5": 0.27521197299002836,
+  "acc": 49.38205265986029,
+  "qwk": 0.8052129461211045,
+  "qwk_k": 0.7827184394987802,
+  "qwk_r": 0.7661420354727697
+ },
+ "metrics_b": {
+  "epoch": 1.0,
+  "lr": 3e-05,
+  "train_loss": 0.4295276318380304,
+  "val_loss": 0.26754333517271606,
+  "val_loss5": 0.27521197299002836,
+  "acc": 49.38205265986029,
+  "qwk": 0.8052129461211045,
+  "qwk_k": 0.7827184394987802,
+  "qwk_r": 0.7661420354727697
+ },
+ "metrics_equal": true,
+ "oof_rows": 1861,
+ "oof_equal": true,
+ "max_abs_logit_diff": 0.0,
+ "n_pred_changed": 0,
+ "n_tensors": 513,
+ "n_tensors_different": 0,
+ "max_abs_weight_diff": 0.0,
+ "epoch_s": [
+  242.0,
+  237.6
+ ],
+ "train_img_per_s": [
+  32.8,
+  33.4
+ ],
+ "data_wait_pct": [
+  0.2,
+  0.2
+ ],
+ "gpu_mem_max_mb": [
+  23678.0,
+  22955.0
+ ]
+}

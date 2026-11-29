@@ -12,6 +12,7 @@ augmenting the float image.
 
 from __future__ import annotations
 
+import random
 from pathlib import Path
 
 import albumentations as A
@@ -21,7 +22,8 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 
-from panda_repro.dataset import load_index
+from panda_repro.augment_f2 import apply_params, geometric_transform, sample_params
+from panda_repro.dataset import load_index, worker_init
 from panda_repro.tiles_m2 import open_cache
 
 N_OUT = 10
@@ -45,7 +47,8 @@ def final1_transform() -> A.Compose:
 
 
 def final2_transform() -> A.Compose:
-    """final_2.yaml 70-96 (Cutout -> CoarseDropout with fixed 128x128 holes)."""
+    """Not used for training: first uint8-only version (CoarseDropout hole positions differ from 0.4.1 Cutout).
+    final_2 training uses F2Dataset + augment_f2."""
     return A.Compose([
         A.Transpose(p=0.5),
         A.HorizontalFlip(p=0.5),
@@ -110,9 +113,38 @@ class M2Dataset(Dataset):
         return torch.from_numpy(np.ascontiguousarray(img)), torch.from_numpy(y)
 
 
+class F2Dataset(M2Dataset):
+    """final_2 training items: (geometrically augmented uint8 image, label10, pixel-augmentation parameters)."""
+
+    def __init__(self, cache_dir: Path, rows: pd.DataFrame, mode_aug: bool = True):
+        super().__init__(cache_dir, rows, transform=geometric_transform(), mode_aug=mode_aug)
+        self.rng = random.Random()
+
+    def seed(self, s: int):
+        """Fix the augmentation RNGs. The parameter RNG gets a derived seed so that it does not repeat the
+        stream albumentations draws from the same seed."""
+        self.transform.set_random_seed(int(s))
+        self.rng.seed(int(np.random.SeedSequence([int(s), 1]).generate_state(1)[0]))
+
+    def __getitem__(self, k: int):
+        x, y = super().__getitem__(k)
+        params = sample_params(self.rng, x.shape[0], x.shape[1])
+        return x, y, torch.tensor(params, dtype=torch.float32)
+
+
+def worker_init_f2(worker_id: int):
+    """worker_init + augmentation RNGs fixed from torch.initial_seed() (differs per worker and per epoch)."""
+    worker_init(worker_id)
+    torch.utils.data.get_worker_info().dataset.seed(torch.initial_seed() % 2**32)
+
+
 def prepare_batch(batch, device, channels_last: bool = False):
-    """uint8 NHWC -> float32 / 255 NCHW (contiguous, or channels_last memory format if requested)."""
-    x, y = batch
-    x = x.to(device, non_blocking=True).float().div_(255.0).permute(0, 3, 1, 2)
+    """uint8 NHWC -> float32 / 255 NCHW (contiguous, or channels_last memory format if requested).
+    A third element (F2Dataset) holds pixel-augmentation parameters, applied to the float image."""
+    x, y = batch[0], batch[1]
+    x = x.to(device, non_blocking=True).float().div_(255.0)
+    if len(batch) == 3:
+        x = apply_params(x, batch[2])
+    x = x.permute(0, 3, 1, 2)
     x = x.contiguous(memory_format=torch.channels_last) if channels_last else x.contiguous()
     return x, y.to(device, non_blocking=True)

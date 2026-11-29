@@ -27,7 +27,7 @@ from torch.utils.data import DataLoader
 
 from panda_repro.dataset import worker_init
 from panda_repro.dataset import load_remove_ids
-from panda_repro.dataset_m2 import M2Dataset, final1_transform, final2_transform, load_rows, split_fold
+from panda_repro.dataset_m2 import F2Dataset, M2Dataset, final1_transform, load_rows, split_fold, worker_init_f2
 from panda_repro.train_m2_lib import (CFG_FINAL1, CFG_FINAL2, GpuSampler, Model2Net, isup_from_logits, lr_at_epoch,
                                       train_epoch, val_epoch, val_metrics)
 
@@ -47,9 +47,9 @@ def main():
     ap.add_argument("--wandb", action="store_true", help="log to Weights & Biases (default off)")
     ap.add_argument("--wandb-project", default="panda-repro")
     ap.add_argument("--wandb-group", default=None)
+    ap.add_argument("--max-steps", type=int, default=None, help="testing only: limit train/valid to N batches")
     args = ap.parse_args()
     cfg = CFG_FINAL2 if args.config == "final2" else CFG_FINAL1
-    transform = final2_transform() if args.config == "final2" else final1_transform()
 
     out = ROOT / args.out_root / f"{args.config}_fold{args.fold}_seed{args.seed}_ep{args.epochs}"
     if out.exists():
@@ -72,20 +72,27 @@ def main():
     if drop:
         rows = rows[~rows.image_id.isin(drop)].reset_index(drop=True)
     tr, va = split_fold(rows, args.fold)
+    if args.max_steps:
+        n = args.max_steps * cfg["batch_size"]
+        tr, va = tr.head(n), va.head(n)
     meta = cfg | {"fold": args.fold, "seed": args.seed, "epochs_run": args.epochs, "num_workers": args.num_workers,
                   "n_train": len(tr), "n_valid": len(va),
                   "labels": f"train.csv minus {len(drop)} slides in {args.remove_list}" if drop else "train.csv (original labels)",
                   "remove_list": args.remove_list, "n_removed_total": len(drop), "channels_last": args.channels_last,
-                  "augment": ("final_2 (Cutout -> CoarseDropout)" if args.config == "final2"
+                  "augment": ("final_2 (0.4.1 brightness/contrast + Cutout on GPU, seeded)" if args.config == "final2"
                               else "final_1 (substitute A: alpha_affine / shift_limit dropped)"),
+                  "max_steps": args.max_steps, "wandb": args.wandb,
                   "torch": torch.__version__, "cuda": torch.version.cuda, "gpu": torch.cuda.get_device_name(0)}
     (out / "config.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
-    log(f"final_1 fold {args.fold} seed {args.seed}: train {len(tr)} / valid {len(va)} -> {out}")
+    log(f"{cfg['name']} fold {args.fold} seed {args.seed}: train {len(tr)} / valid {len(va)} -> {out}")
 
-    ds_tr = M2Dataset(cache, tr, transform=transform, mode_aug=True)
+    if args.config == "final2":
+        ds_tr, init_tr = F2Dataset(cache, tr, mode_aug=True), worker_init_f2
+    else:
+        ds_tr, init_tr = M2Dataset(cache, tr, transform=final1_transform(), mode_aug=True), worker_init
     ds_va = M2Dataset(cache, va, fixed_mode=0)
     dl_tr = DataLoader(ds_tr, batch_size=cfg["batch_size"], shuffle=True, num_workers=args.num_workers,
-                       worker_init_fn=worker_init, pin_memory=True, drop_last=True)
+                       worker_init_fn=init_tr, pin_memory=True, drop_last=True)
     dl_va = DataLoader(ds_va, batch_size=cfg["batch_size"], shuffle=False, num_workers=args.num_workers,
                        worker_init_fn=worker_init, pin_memory=True)
 

@@ -19,6 +19,8 @@ Kaggle PANDA (Prostate cANcer graDe Assessment) 1위 솔루션 재현.
   - fp16: apex O1 대신 PyTorch 내장 AMP(`torch.autocast` fp16 + `GradScaler`). apex는 별도 빌드가 필요하고 유지보수가 끊겼다.
   - final_1 증강: albumentations 2.x에서 지정할 수 없는 두 값을 뺐다. `ElasticTransform`의 `alpha_affine=3.6`, `OpticalDistortion`의 `shift_limit=0.1`. 나머지 값은 원본 그대로다.
   - 증강 위치: 원본은 `255 − x`, `/255` 뒤 float 이미지에 증강했다. 우리는 워커→메인 전송량을 줄이려고 uint8 반전 이미지에 증강하고 GPU에서 `/255` 한다. 보간이 있는 증강(ShiftScaleRotate, Elastic/Grid/Optical, 밝기·대비)은 픽셀당 최대 0.5/255 반올림 차이가 난다.
+- final_2 증강: 밝기·대비와 Cutout은 원본 0.4.1과 같은 식·구멍 분포로 GPU에서 float에 적용한다(`src/panda_repro/augment_f2.py`). 기하 증강은 uint8이다. 증강 난수를 고정해 같은 seed에서 1 epoch 결과가 같음을 확인했다(`notebooks/14_final2_augment.ipynb`).
+- 재현성: C0·C1(Model 1)과 final_1은 증강 난수를 고정하지 않고 학습해 같은 seed로도 재현되지 않는다. Cutout 구멍 분포도 원본과 다르다(Model 1).
 - 학습 제외: `data/exclude.csv`(완전한 흰색 1장). 조직 적은 슬라이드(`data/low_tissue.csv`, 231장)와 펜 자국 의심(`data/pen_suspect.csv`)은 목록만 두고 제외하지 않는다.
 
 ## 학습용 캐시

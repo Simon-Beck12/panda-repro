@@ -24,7 +24,7 @@ b.NB["13"] = [
     ("code", "fig, axes = plt.subplots(1, 2, figsize=(14, 4))\ne.plot_metrics(summary, axes)\nplt.tight_layout(); plt.show()"),
     ("md", "### 같은 가중치·같은 입력에서의 수치 차이\n`scripts/check_channels_last.py`: 학습된 가중치(final_1 fold 0)를 고정하고 검증 60장을 예측했다. 학습 1 step은 같은 배치·같은 dropout seed로 비교했다."),
     ("code", "display(e.check_table(chk))\ndisplay(e.rng_table(chk))"),
-    ("md", "## 3. 원본 final_2와 다른 점\n`docs/model2_final2_plan.md` 4절 표. 결정이 필요한 것은 RandomBrightnessContrast(원본은 float에서 0~1로 자르지 않음), "
+    ("md", "## 3. 원본 final_2와 다른 점\n`docs/model2_final2_plan.md` 4절 표. **2026-11-30 정정:** 처음에는 원본 RandomBrightnessContrast가 0~1로 자르지 않는다고 적었으나 틀렸다. 원본도 자른다(0.4.1 functional.py 1237의 `@clipped`). 실제로 다른 것은 "
            "Cutout(원본은 구멍 중심을 가장자리까지 고르고 경계에서 자름; 2.x CoarseDropout은 항상 안쪽)이다. 근거는 albumentations 0.4.1 소스와 2.0.8 설치본이다."),
     ("md", "## 4. 결과 숫자\n"
            "| 항목 | 값 |\n|---|---|\n"
