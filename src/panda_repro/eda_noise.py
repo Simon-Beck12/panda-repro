@@ -68,3 +68,37 @@ def plot_removed_by_grade(oof, r1, r2, ax):
     t.plot.bar(ax=ax, rot=0, color=["#9DB4D8", "#4C72B0", "#F5C59F", "#DD8452"])
     ax.set_xlabel("ISUP"); ax.set_ylabel("제거 비율 (%)"); ax.set_title("기관 × 등급별 제거 비율")
     ax.legend([f"{a} {b}" for a, b in t.columns], fontsize=8)
+
+
+REF_INPUT = ROOT.parent / "ref" / "Kaggle-PANDA-1st-place-solution" / "input"
+
+
+def original_final2_by_grade() -> pd.DataFrame:
+    """Removed counts per provider / ISUP in the original team's final CSV (train-5kfold minus remove_noisy file)."""
+    a = pd.read_csv(REF_INPUT / "train-5kfold.csv")
+    b = pd.read_csv(REF_INPUT / "train-5kfold_remove_noisy_by_0622_rad_13_08_ka_15_10.csv")
+    r = a[~a.image_id.isin(b.image_id)]
+    t = pd.crosstab(r.isup_grade, r.data_provider).reindex(range(6), fill_value=0)
+    n = pd.crosstab(a.isup_grade, a.data_provider).reindex(range(6), fill_value=0)
+    return (100 * t / n).round(2).add_prefix("원본 %_")
+
+
+def final2_grade_compare(oof, r2) -> pd.DataFrame:
+    n = pd.crosstab(oof.isup, oof.provider).reindex(range(6), fill_value=0)
+    c = pd.crosstab(r2.isup, r2.provider).reindex(index=range(6), columns=n.columns, fill_value=0)
+    ours = (100 * c / n).round(2).add_prefix("우리 %_")
+    t = pd.concat([ours, original_final2_by_grade()], axis=1)
+    t.index.name = "ISUP"
+    return t
+
+
+def overlap_with_original(r2) -> pd.DataFrame:
+    a = pd.read_csv(REF_INPUT / "train-5kfold.csv")
+    b = pd.read_csv(REF_INPUT / "train-5kfold_remove_noisy_by_0622_rad_13_08_ka_15_10.csv")
+    orig = set(a.image_id) - set(b.image_id)
+    ours = set(r2.image_id)
+    both = orig & ours
+    return pd.DataFrame([("원본 제거", len(orig)), ("우리 제거", len(ours)), ("둘 다 제거", len(both)),
+                         ("겹침 / 원본", f"{100 * len(both) / len(orig):.1f}%"),
+                         ("겹침 / 우리", f"{100 * len(both) / len(ours):.1f}%"),
+                         ("Jaccard", f"{len(both) / len(orig | ours):.3f}")], columns=["final_2 목록 비교", "값"])

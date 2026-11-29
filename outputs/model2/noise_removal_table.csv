@@ -1,0 +1,19 @@
+list,group,n,removed,pct,original_removed,original_pct,ratio_vs_original
+model1,전체,10615,440,4.15,596.0,5.61,0.74
+model1,karolinska,5455,144,2.64,151.0,2.77,0.95
+model1,radboud,5160,296,5.74,445.0,8.62,0.67
+model1,ISUP 0,2891,59,2.04,,,
+model1,ISUP 1,2666,47,1.76,,,
+model1,ISUP 2,1343,40,2.98,,,
+model1,ISUP 3,1242,74,5.96,,,
+model1,ISUP 4,1249,116,9.29,,,
+model1,ISUP 5,1224,104,8.5,,,
+final2,전체,10615,1287,12.12,1488.0,14.02,0.86
+final2,karolinska,5455,320,5.87,335.0,6.14,0.96
+final2,radboud,5160,967,18.74,1153.0,22.34,0.84
+final2,ISUP 0,2891,81,2.8,,,
+final2,ISUP 1,2666,208,7.8,,,
+final2,ISUP 2,1343,233,17.35,,,
+final2,ISUP 3,1242,337,27.13,,,
+final2,ISUP 4,1249,271,21.7,,,
+final2,ISUP 5,1224,157,12.83,,,

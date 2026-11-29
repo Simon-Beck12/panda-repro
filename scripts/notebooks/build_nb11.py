@@ -29,6 +29,9 @@ b.NB["11"] = [
     ("code", "fig, axes = plt.subplots(1, 2, figsize=(15, 4.2))\ne.plot_gap(oof, axes)\nplt.tight_layout(); plt.show()"),
     ("md", "### 그림 4: 기관 × 등급별 제거 비율"),
     ("code", "fig, ax = plt.subplots(figsize=(11, 4.2))\ne.plot_removed_by_grade(oof, r1, r2, ax)\nplt.tight_layout(); plt.show()"),
+    ("md", "### final_2용: 기관 × 등급별 제거 비율을 원본 최종 CSV와 비교\n원본 값은 원본 팀이 배포한 `train-5kfold.csv`와 `train-5kfold_remove_noisy_by_0622_rad_13_08_ka_15_10.csv`의 차이로 계산했다. "
+           "원본 Model 1용(1.6 기준)은 등급별 수가 공개되지 않았다."),
+    ("code", "display(e.final2_grade_compare(oof, r2))\ndisplay(e.overlap_with_original(r2))"),
     ("md", "## 4. 결과 숫자"),
     ("code", "t = table.set_index(['list', 'group'])\nall_ = per_fold[per_fold.fold.astype(str) == 'all'].iloc[0]\n"
              "display(pd.DataFrame([\n"
@@ -37,7 +40,7 @@ b.NB["11"] = [
              "    ('final_2용 제거 (우리 / 원본)', f\"{t.loc[('final2','전체'),'removed']}장 {t.loc[('final2','전체'),'pct']}% / 1,488장 14.02%\"),\n"
              "    ('총 학습 시간 (5 fold)', f\"{logs.epoch_s.sum() / 3600:.1f}시간\"),\n"
              "], columns=['항목', '값']))"),
-    ("md", "## 5. 예상과 다른 점, 다음 확인할 것\nPLACEHOLDER_FINDINGS"),
+    ("md", "## 5. 예상과 다른 점, 다음 확인할 것\n**예상과 다른 점**\n- final_1 OOF QWK는 0.901(karolinska 0.906, radboud 0.874)로, 학습 중 검증값(mode 0, TTA 없음)보다 fold마다 0.006~0.012 높다. mode 0·2 평균과 TTA 12의 효과다.\n- 제거 비율은 원본보다 조금 적다: Model 1용 4.15%(원본 5.61%, 0.74배), final_2용 12.12%(원본 14.02%, 0.86배). 멈춤 기준(2배 이상 차이)에는 해당하지 않는다. 줄어든 몫은 대부분 radboud다(Model 1용 radboud 0.67배, karolinska 0.95배).\n- final_2용 목록은 원본 최종 CSV와 54.3%만 겹친다(Jaccard 0.411). 원본 CSV는 다른 실행(0622, seed 고정 안 함)의 예측으로 만들었고, 우리는 fold·가중치(timm)·정밀도(AMP)가 다르므로 슬라이드 단위로 같을 수는 없다.\n- 등급별로 보면 ISUP 3·4 제거가 가장 많다(final_2용 27.1%, 21.7%). 원본도 radboud ISUP 3이 37.6%로 가장 높았다.\n- GPU 최고 온도는 75℃로 90℃ 기준에서 멀었다. 5 fold 모두 멈춤 조건 없이 끝났다.\n\n**다음 확인할 것**\n- Model 1(B0)을 Model 1용 목록(440장 제거)으로 다시 5 fold 학습해, 원래 라벨 결과(OOF QWK 0.887)와 비교(승인 필요)\n- final_2(B1)를 final_2용 목록으로 학습 (원본은 fold 1·4·5만 제출에 사용)\n- 제거된 슬라이드로 검증 점수가 오르는 것은 쉬운 데이터만 남기기 때문일 수 있다. 원래 라벨 전체 기준 점수도 함께 볼 것"),
 ]
 
 if __name__ == "__main__":
