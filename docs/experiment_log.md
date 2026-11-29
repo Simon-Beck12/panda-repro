@@ -19,3 +19,4 @@
 | 2026-11-28 | 4-1 Model 2 설정·B1 캐시·1 epoch 시간 | 캐시 mode 0·2 150.3GB(13.6분), 200장 픽셀 차이 0, B1 AMP 1 epoch 267초(33.9 img/s, 대기 0.4%, 메모리 23.2GB), OOF fp32 0.29초/장, 추정 final_1 5 fold 11.1시간 + OOF 51분 | notebooks/10_model2_config.ipynb | e9fb87d |
 | 2026-11-29 | 4-2 final_1(B1) 5 fold·OOF·노이즈 제거 | 5 fold 종료 코드 0(최고 75℃), fp32 OOF 10,615장 QWK 0.901, 제거 Model 1용 440장(4.15%, 원본 5.61%) / final_2용 1,287장(12.12%, 원본 14.02%), 학습 10.5시간 | notebooks/11_final1_noise.ipynb | 5cdefc1 |
 | 2026-11-29 | 3-4 C1: 노이즈 제거 목록(440장)으로 B0 재학습 | 남은 10,175장 QWK C1 0.9222 vs C0 0.9213 (+0.0009; karolinska +0.0031, radboud −0.0006), 전체 10,615장 C1 0.8866 vs C0 0.8871, 5 fold 7.08시간 | notebooks/12_c1_retrain.ipynb | 93c39de |
+| 2026-11-29 | 3-5 C0·C1 원본 추론(mode 0·2 + TTA 12) 재예측 | 남은 10,175장 C1 0.9287 vs C0 0.9269 (+0.0018; karolinska +0.0028, radboud +0.0019), 전체 10,615장 C1 0.8933 vs C0 0.8925, TTA로 모든 값 +0.006~0.009, 예측 72분 | notebooks/12_c1_retrain.ipynb | bd13507 |
