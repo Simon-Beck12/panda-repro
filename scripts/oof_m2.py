@@ -3,7 +3,8 @@
 Per validation slide of fold f: mode 0 and mode 2 mosaics, 12 TTA views each (hflip x vflip x rot90 0/90/180),
 logits averaged over the views, value = sum of sigmoid(first 5 logits); probs_raw = mean of the two modes.
 
-Output (refuses to overwrite): outputs/model2/final1_oof.csv
+Output (refuses to overwrite): --out (default outputs/model2/final1_oof.csv). All non-excluded slides of the fold are
+predicted, including slides that a noise list removed from that run's validation set.
   image_id, fold, provider, isup, gleason_score, probs_raw, probs_mode0, probs_mode2, pred (rounded probs_raw)
 Usage: uv run python scripts/oof_m2.py
 """
@@ -39,8 +40,9 @@ def main():
     ap.add_argument("--folds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     ap.add_argument("--batch", type=int, default=2, help="original kernel.py batch size")
     ap.add_argument("--run-fmt", default="outputs/model2/final1_fold{f}_seed1222_ep30")
+    ap.add_argument("--out", default="outputs/model2/final1_oof.csv")
     args = ap.parse_args()
-    out = ROOT / "outputs" / "model2" / "final1_oof.csv"
+    out = ROOT / args.out
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")
     device = torch.device("cuda")
