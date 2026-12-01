@@ -1,0 +1,20 @@
+{
+ "id": "beckpro/panda-repro-test17",
+ "title": "panda-repro-test17",
+ "code_file": "panda-repro-test17.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": false,
+ "machine_shape": "NvidiaTeslaT4",
+ "dataset_sources": [
+  "beckpro/panda-repro-infer"
+ ],
+ "competition_sources": [
+  "prostate-cancer-grade-assessment"
+ ],
+ "kernel_sources": [],
+ "model_sources": []
+}

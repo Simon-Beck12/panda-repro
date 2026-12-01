@@ -123,3 +123,52 @@ def plot_time(s: dict, ax):
     bars = ax.barh(["(a) 모델 8개", "(b) 모델 8개", "검증용 모델 15개"][::-1], v[::-1], color=["#888888", "#4C72B0", "#4C72B0"])
     ax.bar_label(bars, fmt="%.2f초"); ax.set_xlabel("5090에서 1장에 걸린 시간 (TTA 12 × 2 mode, 타일 만들기와 모델 읽기 포함)")
     ax.set_title("로컬 추론 시간")
+
+
+# ---------------------------------------------------------------- 17-slide Kaggle test run (notebook 16)
+def load17():
+    from panda_repro import kaggle_test17 as t17
+    d = ROOT / "outputs" / "kaggle_test17"
+    return {"r": t17.load(d), "values": pd.read_csv(d / "values.csv"), "times": pd.read_csv(d / "times.csv"), "t17": t17}
+
+
+def env_table(s: dict) -> pd.DataFrame:
+    e = s["r"]["timing"]
+    return pd.DataFrame([("Python", e["python"], "-"), ("GPU", ", ".join(g for g in e["gpu"] if g) + " (1장만 사용)", "-")]
+                        + [(p, e["env_before"][p] or "없음", e["env_after"][p]) for p in e["env_after"]],
+                        columns=["항목", "Kaggle 처음", "설치 뒤"])
+
+
+def times_view(s: dict) -> pd.DataFrame:
+    return s["times"].rename(columns={"submission": "제출", "total_s_17": "17장 전체(초)", "s_per_slide": "초/장", "fixed_s": "한 번만 드는 시간(초)",
+                                      "h_1000": "1,000장 예상(시간)", "h_1000_upper": "1,000장 상한(시간, 17장 전체÷17)",
+                                      "slides_in_limit": "6시간에 가능한 장수"}).round(2)
+
+
+def values_view(s: dict) -> pd.DataFrame:
+    return s["values"].rename(columns={"submission": "제출", "n": "장수", "max_diff_model1": "Model 1 원값 차 최대", "max_diff_final2": "final_2 원값 차 최대",
+                                       "max_diff_combined": "결합값 차 최대", "n_grade_diff": "등급이 다른 장",
+                                       "min_dist_to_rounding": "반올림 경계까지 최소 거리"}).round(5)
+
+
+def plot17(s: dict, axes):
+    for a, m in zip(axes, ("c1", "c0")):
+        d = s["t17"].slide_diff(s["r"], m)
+        a.plot([0, 5], [0, 5], color="k", lw=0.8); a.plot(d.local, d.kaggle, "o", color=C_M[m], ms=6)
+        a.set_xlabel("로컬 5090의 결합값"); a.set_ylabel("Kaggle T4의 결합값"); a.set_title(SETS17[m])
+
+
+def plot17_time(s: dict, ax):
+    t = s["times"]
+    y = np.arange(len(t))[::-1]
+    ax.barh(y + 0.2, t.h_1000, 0.38, color="#4C72B0", label="예상 (초/장 × 1,000 + 한 번만 드는 시간)")
+    ax.barh(y - 0.2, t.h_1000_upper, 0.38, color="#AAB8D4", label="상한 (17장 전체 ÷ 17 × 1,000)")
+    ax.axvline(6, color="r", ls="--", lw=1, label="6시간 (대회 페이지 기준, 오래된 정보)")
+    for yy, v in list(zip(y + 0.2, t.h_1000)) + list(zip(y - 0.2, t.h_1000_upper)):
+        ax.text(v + 0.05, yy, f"{v:.2f}", va="center", fontsize=9)
+    ax.set_yticks(y, t.submission); ax.set_xlabel("1,000장 예상 시간 (시간, T4 1장만 사용)"); ax.legend(fontsize=8); ax.set_xlim(0, 7)
+    ax.set_title("1,000장 예상 시간")
+
+
+C_M = {"c1": "#4C72B0", "c0": "#DD8452"}
+SETS17 = {"c1": "(a) C1 + final_2", "c0": "(b) C0 + final_2"}
