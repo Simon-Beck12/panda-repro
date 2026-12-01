@@ -106,3 +106,77 @@ def edge_table(new, old, w: int = 32) -> pd.DataFrame:
     return pd.DataFrame([("이전 (CoarseDropout)", float(old.mean()), edge(old)),
                          ("지금 (0.4.1 방식)", float(new.mean()), edge(new))],
                         columns=["방식", "전체 평균", f"가장자리 {w}px 평균"]).round(4)
+
+
+# ---------------------------------------------------------------- final_2 OOF results
+F2 = ROOT / "outputs" / "model2_final2"
+C_1, C_2 = "#DD8452", "#4C72B0"
+
+
+def load_summary() -> dict:
+    names = ("qwk_vs_final1", "qwk_per_fold", "qwk_posthoc", "error_table", "missing_slides")
+    return {k: pd.read_csv(F2 / f"{k}.csv") for k in names}
+
+
+def run_table() -> pd.DataFrame:
+    rows = []
+    for f in range(5):
+        d = F2 / f"final2_fold{f}_seed1222_ep30"
+        cfg, lg = json.loads((d / "config.json").read_text()), pd.read_csv(d / "log.csv")
+        last = lg.iloc[-1]
+        rows.append({"fold": f, "학습": cfg["n_train"], "검증": cfg["n_valid"], "epoch": len(lg),
+                     "학습+검증 시간": f"{lg.epoch_s.sum() / 3600:.2f}시간", "마지막 val_loss": round(last.val_loss, 4),
+                     "마지막 QWK (mode 0, TTA 없음, 남은 장)": round(last.qwk, 4)})
+    return pd.DataFrame(rows)
+
+
+def show_table(t: pd.DataFrame) -> pd.DataFrame:
+    """Readable score table: differences signed, interval in one column."""
+    o = t.copy()
+    if "ci_lo" in o:
+        o["차이 95% 구간"] = [f"[{a:+.4f}, {b:+.4f}]" for a, b in zip(o.ci_lo, o.ci_hi)]
+        o = o.drop(columns=["ci_lo", "ci_hi"])
+    o["diff"] = o["diff"].map("{:+.4f}".format)
+    return o.rename(columns={"slides": "슬라이드", "provider": "기관", "n": "장수", "qwk_final1": "final_1",
+                             "qwk_final2": "final_2", "diff": "차이", "chosen_by": "고른 모델"}).round(4)
+
+
+def plot_curves(axes):
+    for f in range(5):
+        lg = pd.read_csv(F2 / f"final2_fold{f}_seed1222_ep30" / "log.csv")
+        axes[0].plot(lg.epoch, lg.val_loss, label=f"fold {f}")
+        axes[1].plot(lg.epoch, lg.qwk, label=f"fold {f}")
+    axes[0].set_title("검증 loss"); axes[1].set_title("검증 QWK (mode 0, TTA 없음, 남은 장)")
+    for a in axes:
+        a.set_xlabel("epoch"); a.legend(fontsize=8); a.grid(alpha=0.3)
+
+
+def plot_diff(s: dict, ax):
+    """QWK(final_2) - QWK(final_1) with the 95% slide-bootstrap interval, one row per slide set."""
+    t = s["qwk_vs_final1"]
+    t = t[t.slides != "제거한 장"].assign(name=lambda d: d.slides + " · " + d.provider.replace("전체", "두 기관"))
+    p = s["qwk_posthoc"].assign(name=lambda d: "[추가 분석] " + d.chosen_by + " 기준")
+    d = pd.concat([t, p], ignore_index=True)
+    y = np.arange(len(d))[::-1]
+    col = [C_2] * len(t) + ["#888888"] * len(p)
+    for i in range(len(d)):
+        ax.plot([d.ci_lo[i], d.ci_hi[i]], [y[i], y[i]], color=col[i], lw=2)
+        ax.plot(d["diff"][i], y[i], "o", color=col[i], ms=7)
+    ax.axvline(0, color="k", lw=0.8)
+    ax.set_yticks(y, [f"{n} ({k:,}장)" for n, k in zip(d.name, d.n)], fontsize=9)
+    ax.set_xlabel("QWK 차이 (final_2 − final_1), 선: 슬라이드 부트스트랩 95% 구간")
+    ax.set_title("같은 슬라이드로 비교한 QWK 차이 (회색: 결과 확인 후 추가 분석)")
+    ax.grid(axis="x", alpha=0.3)
+
+
+def plot_errors(s: dict, axes):
+    t = s["error_table"]
+    t = t[t.provider == "전체"]
+    cols, labels = ["n_err1", "n_err2", "n_err3plus"], ["1등급", "2등급", "3등급 이상"]
+    for a, name in zip(axes, ("전체", "남은 장")):
+        for k, c in ((1, C_1), (2, C_2)):
+            v = t[(t.slides == name) & (t.model == f"final_{k}")][cols].iloc[0].values
+            bars = a.bar(np.arange(3) + (k - 1.5) * 0.38, v, 0.36, color=c, label=f"final_{k}")
+            a.bar_label(bars, fontsize=9)
+        a.set_xticks(range(3), labels); a.set_xlabel("예측과 라벨의 차이"); a.set_ylabel("슬라이드 수")
+        a.set_title(f"틀린 슬라이드 수: {name}"); a.legend()
