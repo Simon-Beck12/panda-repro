@@ -172,3 +172,41 @@ def plot17_time(s: dict, ax):
 
 C_M = {"c1": "#4C72B0", "c0": "#DD8452"}
 SETS17 = {"c1": "(a) C1 + final_2", "c0": "(b) C0 + final_2"}
+
+
+# ---------------------------------------------------------------- submission notebooks, sample run (notebook 17)
+def load_submit():
+    from panda_repro import kaggle_test17 as t17
+    r = t17.load(ROOT / "outputs" / "kaggle_test17")
+    return {"table": t17.submission_table(ROOT), "a": pd.read_csv(ROOT / "outputs/kaggle_submit/a_v1/submission.csv"),
+            "b": pd.read_csv(ROOT / "outputs/kaggle_submit/b_v1/submission.csv"), "va": t17.slide_diff(r, "c1"), "vb": t17.slide_diff(r, "c0")}
+
+
+def submit_view(s: dict) -> pd.DataFrame:
+    return s["table"].rename(columns={"submission": "제출", "exit": "종료 코드", "infer_s": "추론 시간(초)", "slides": "장수", "s_per_slide": "초/장",
+                                      "is_test": "테스트 이미지 사용", "submission_ok": "submission.csv 검사", "rows": "행 수",
+                                      "raw_same_as_test17": "원값이 시험 실행과 같음", "grades_same_as_test17": "등급이 시험 실행과 같음",
+                                      "h_1000": "1,000장 예상(시간)", "h_1000_upper": "1,000장 상한(시간)"}).round(2).set_index("제출").T
+
+
+def grade_view(s: dict) -> pd.DataFrame:
+    return s["a"].rename(columns={"isup_grade": "(a) 등급"}).merge(s["b"].rename(columns={"isup_grade": "(b) 등급"}), on="image_id").assign(
+        a값=s["va"].kaggle.round(4).values, b값=s["vb"].kaggle.round(4).values)
+
+
+def plot_submit_time(s: dict, ax):
+    t = s["table"]
+    x = np.arange(len(t))
+    ax.bar(x - 0.2, t.h_1000, 0.38, color="#4C72B0", label="예상"); ax.bar(x + 0.2, t.h_1000_upper, 0.38, color="#AAB8D4", label="상한")
+    for i in x:
+        ax.text(i - 0.2, t.h_1000[i] + 0.05, f"{t.h_1000[i]:.2f}", ha="center", fontsize=9)
+        ax.text(i + 0.2, t.h_1000_upper[i] + 0.05, f"{t.h_1000_upper[i]:.2f}", ha="center", fontsize=9)
+    ax.axhline(6, color="r", ls="--", lw=1, label="6시간 (오래된 페이지 기준)")
+    ax.set_xticks(x, t.submission); ax.set_ylabel("1,000장 시간 (T4 1장)"); ax.set_ylim(0, 7); ax.legend(fontsize=8)
+
+
+def plot_a_b(s: dict, ax):
+    ax.plot([0, 5], [0, 5], color="k", lw=0.8); ax.plot(s["va"].kaggle, s["vb"].kaggle, "o", color="#4C72B0", ms=6)
+    for v in (0.5, 1.5, 2.5, 3.5, 4.5):
+        ax.axvline(v, color="#ccc", lw=0.7); ax.axhline(v, color="#ccc", lw=0.7)
+    ax.set_xlabel("(a) 결합값"); ax.set_ylabel("(b) 결합값"); ax.set_title("17장에서 (a)와 (b)의 값 (회색 선: 등급 경계)")

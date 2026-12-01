@@ -57,3 +57,28 @@ def slide_diff(r: dict, m: str) -> pd.DataFrame:
     a, b = r[m]["local_final"], r[m]["kaggle_final"]
     return pd.DataFrame({"image_id": a["image_id"], "local": a["value"], "kaggle": b["value"],
                          "grade_local": a["isup_grade"], "grade_kaggle": b["isup_grade"]})
+
+
+def parse_run_log(path) -> dict:
+    """Facts printed by a kaggle/submit_* notebook run (stdout of the kernel log)."""
+    import re
+    txt = "".join(e.get("data", "") for e in json.loads(Path(path).read_text()) if e.get("stream_name") == "stdout")
+    m = re.search(r"exit (\d+) ([\d.]+)s\n(\d+)/\d+ slides, \d+s, ([\d.]+) s/slide", txt)
+    return {"exit": int(m[1]), "infer_s": float(m[2]), "slides": int(m[3]), "s_per_slide": float(m[4]),
+            "is_test": "is_test True" in txt, "submission_ok": "submission.csv ok" in txt}
+
+
+def submission_table(root: Path) -> pd.DataFrame:
+    rows = []
+    for k, m in (("a", "c1"), ("b", "c0")):
+        d = root / "outputs" / "kaggle_submit" / f"{k}_v1"
+        r = parse_run_log(next(d.glob("*.log")))
+        ref = root / "outputs" / "kaggle_test17" / "kaggle_v1"
+        sub = pd.read_csv(d / "submission.csv")
+        fixed = r["infer_s"] - r["s_per_slide"] * r["slides"]
+        rows.append({"submission": SETS[m], **r, "rows": len(sub),
+                     "raw_same_as_test17": (d / "raw.csv").read_text() == (ref / f"raw_{m}.csv").read_text(),
+                     "grades_same_as_test17": sub.equals(pd.read_csv(ref / f"check_{m}.csv")),
+                     "h_1000": (fixed + r["s_per_slide"] * 1000) / 3600,
+                     "h_1000_upper": r["infer_s"] / r["slides"] * 1000 / 3600})
+    return pd.DataFrame(rows)
