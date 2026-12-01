@@ -1,0 +1,44 @@
+{
+ "n": 100,
+ "tiles_max_diff": {
+  "m1_mode0": 0,
+  "m1_mode2": 0,
+  "m2_mode0": 0,
+  "m2_mode2": 0
+ },
+ "all15_seconds": 299.8,
+ "values": {
+  "c0": {
+   "max_abs_diff_m0": 2.207336429194129e-07,
+   "max_abs_diff_m2": 2.3208618138426118e-07,
+   "n_grade_changed": 0
+  },
+  "c1": {
+   "max_abs_diff_m0": 2.2744750971526173e-07,
+   "max_abs_diff_m2": 2.055053709426602e-07,
+   "n_grade_changed": 0
+  },
+  "f2": {
+   "max_abs_diff_m0": 2.2048950221176256e-07,
+   "max_abs_diff_m2": 2.2808837929488845e-07,
+   "n_grade_changed": 0
+  }
+ },
+ "cli": {
+  "c1": {
+   "seconds": 184.8,
+   "shards": 2,
+   "max_abs_diff_vs_step2": 0.00048065185546875,
+   "n_rows": 100,
+   "n_grade_diff_vs_step2": 0
+  },
+  "c0": {
+   "seconds": 174.8,
+   "shards": 1,
+   "max_abs_diff_vs_step2": 0.0,
+   "n_rows": 100,
+   "n_grade_diff_vs_step2": 0
+  }
+ },
+ "passed": true
+}
