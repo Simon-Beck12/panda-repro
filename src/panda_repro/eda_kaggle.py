@@ -210,3 +210,59 @@ def plot_a_b(s: dict, ax):
     for v in (0.5, 1.5, 2.5, 3.5, 4.5):
         ax.axvline(v, color="#ccc", lw=0.7); ax.axhline(v, color="#ccc", lw=0.7)
     ax.set_xlabel("(a) 결합값"); ax.set_ylabel("(b) 결합값"); ax.set_title("17장에서 (a)와 (b)의 값 (회색 선: 등급 경계)")
+
+
+# ---------------------------------------------------------------- Kaggle scores (notebook 18)
+def load_scores():
+    d = ROOT / "outputs"
+    return {"scores": pd.read_csv(d / "kaggle_submit/scores.csv"), "table": pd.read_csv(d / "kaggle_submit/score_table.csv"),
+            "oof": pd.read_csv(d / "ensemble/qwk_table.csv"), "diff": pd.read_csv(d / "ensemble/diff_table.csv")}
+
+
+def score_view(s: dict) -> pd.DataFrame:
+    t = s["table"].rename(columns={"name": "구성", "public": "public", "private": "private", "public_minus_ref": "public − 기준",
+                                   "private_minus_ref": "private − 기준"})
+    t = t.set_index("구성").map(lambda v: "–" if pd.isna(v) else f"{v:.5f}")
+    t.iloc[0, :2] = [x[:5] for x in t.iloc[0, :2]]  # the reference has 3 decimals only
+    return t
+
+
+def submitted_view(s: dict) -> pd.DataFrame:
+    return s["scores"][["ref", "name", "submitted_utc", "status"]].rename(
+        columns={"ref": "제출 번호", "name": "구성", "submitted_utc": "제출 시각 (UTC)", "status": "상태"})
+
+
+def oof_vs_kaggle(s: dict) -> pd.DataFrame:
+    o = s["oof"][s["oof"].provider == "전체"].set_index("key")
+    k = s["scores"]
+    d = _ab_diff(s)
+    rows = [(n, o.qwk[key], k.public[i], k.private[i]) for i, (key, n) in enumerate((("A", "(a)"), ("B", "(b)")))]
+    rows.append(("(a) − (b)", d["diff"], k.public[0] - k.public[1], k.private[0] - k.private[1]))
+    return pd.DataFrame(rows, columns=["구성", "OOF (10,615장)", "Kaggle public", "Kaggle private"]).round(4)
+
+
+def _ab_diff(s: dict):
+    d = s["diff"]
+    return d[(d.provider == "전체") & d.a.str.startswith("(a)") & d.b.str.startswith("(b)")].iloc[0]
+
+
+def plot_scores(s: dict, axes):
+    t = s["table"].iloc[:3]
+    for a, c in zip(axes, ("public", "private")):
+        bars = a.bar(["비교 기준", "(a)", "(b)"], t[c], color=["#888888", C_M["c1"], C_M["c0"]], width=0.6)
+        a.bar_label(bars, labels=[f"{t[c][0]:.3f}"] + [f"{v:.5f}" for v in t[c][1:]], fontsize=9)
+        a.axhline(t[c][0], color="#888888", ls="--", lw=0.9)
+        a.set_ylim(0.88, 0.95); a.set_ylabel("QWK (축이 0.88부터 시작)"); a.set_title(f"Kaggle {c}")
+
+
+def plot_ab_diff(s: dict, ax):
+    d, k = _ab_diff(s), s["scores"]
+    y = [2, 1, 0]
+    v = [d["diff"], k.public[0] - k.public[1], k.private[0] - k.private[1]]
+    ax.axvline(0, color="k", lw=0.8)
+    ax.errorbar(v[0], y[0], xerr=[[v[0] - d.ci_lo], [d.ci_hi - v[0]]], fmt="o", color="#4C72B0", capsize=4, label="OOF, 95% 부트스트랩 구간")
+    ax.plot(v[1:], y[1:], "D", color="#DD8452", label="Kaggle (점수만, 구간 없음)")
+    for vv, yy in zip(v, y):
+        ax.text(vv, yy + 0.15, f"{vv:+.4f}", ha="center", fontsize=9)
+    ax.set_yticks(y, ["OOF 10,615장", "Kaggle public", "Kaggle private"]); ax.set_ylim(-0.5, 2.6); ax.set_xlim(-0.008, 0.008)
+    ax.set_xlabel("(a) − (b) QWK 차이 (0보다 크면 (a)가 높음)"); ax.legend(fontsize=8, loc="lower left"); ax.set_title("(a)와 (b)의 차이")
