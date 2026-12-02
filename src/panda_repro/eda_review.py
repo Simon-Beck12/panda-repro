@@ -90,3 +90,42 @@ def plot_mask_vs_label(s: dict, axes):
                 a.text(j, i, t.values[i, j], ha="center", va="center", fontsize=8)
         a.set_xticks(range(6)); a.set_yticks(range(6)); a.set_xlabel("마스크로 추정한 ISUP"); a.set_ylabel("라벨 ISUP")
         a.set_title(f"{GROUPS[g]}, 마스크 있는 {len(d):,}장\n(색: 행 비율, 숫자: 장수)", fontsize=10)
+
+
+# ---------------------------------------------------------------- notebook 21: two-stage review, bootstrap intervals
+def stage1_jpegs(width: int = 800):
+    out = []
+    for p in sorted((IMG / "stage1").glob("R*.jpg")):
+        a = cv2.imread(str(p))
+        a = cv2.resize(a, (width, round(a.shape[0] * width / a.shape[1])), interpolation=cv2.INTER_AREA)
+        out.append(cv2.imencode(".jpg", a, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes())
+    return out
+
+
+def load_boot() -> pd.DataFrame:
+    return pd.read_csv(OUT / "bootstrap_diff.csv")
+
+
+def boot_view(t: pd.DataFrame) -> pd.DataFrame:
+    def fmt(r, v):
+        return f"{v:.1%}" if r.stat == "mean" else (f"{v:,.0f}" if r.metric == "blur" else f"{v:.4f}")
+    rows = []
+    for r in t.itertuples():
+        sign = lambda v: ("+" if v >= 0 else "−") + (f"{abs(v) * 100:.1f}%p" if r.stat == "mean" else fmt(r, abs(v)))
+        rows.append({"지표": r.name, "오차 그룹 (415장)": fmt(r, r.error), "대조군 (3,437장)": fmt(r, r.control),
+                     "차이 (오차 − 대조)": sign(r.diff), "95% 구간": f"[{sign(r.ci_lo)}, {sign(r.ci_hi)}]",
+                     "구간이 0을 포함": r.ci_lo <= 0 <= r.ci_hi})
+    return pd.DataFrame(rows).set_index("지표")
+
+
+def plot_boot(t: pd.DataFrame, axes, stat: str):
+    d = t[t.stat == stat].reset_index(drop=True)
+    for a, r in zip(axes, d.itertuples()):
+        k = 100 if stat == "mean" else 1
+        a.axvline(0, color="k", lw=0.8)
+        a.errorbar(r.diff * k, 0, xerr=[[(r.diff - r.ci_lo) * k], [(r.ci_hi - r.diff) * k]], fmt="o", color="#DD8452", capsize=5)
+        lab = f"{r.diff * k:+.1f}%p" if stat == "mean" else (f"{r.diff:+,.0f}" if r.metric == "blur" else f"{r.diff:+.4f}")
+        a.text(r.diff * k, 0.12, lab.replace("-", "−"), ha="center", fontsize=9)
+        span = max(abs(r.ci_lo), abs(r.ci_hi)) * k * 1.4
+        a.set_xlim(-span, span); a.set_ylim(-0.5, 0.5); a.set_yticks([])
+        a.set_xlabel("오차 그룹 − 대조군" + (" (%p)" if stat == "mean" else "")); a.set_title(r.name, fontsize=10)

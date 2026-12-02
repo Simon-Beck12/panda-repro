@@ -166,24 +166,56 @@ def overlay(img: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return out.astype(np.uint8)
 
 
-def review_row(root: Path, image_id: str, mosaic: np.ndarray, title: str, px: int = 512) -> np.ndarray:
-    """[title bar] + thumbnail | mask overlay | Model 2 mosaic, each px x px. No label, prediction or noise flag."""
+def review_row(root: Path, image_id: str, mosaic: np.ndarray, title: str, px: int = 512, with_mask: bool = True) -> np.ndarray:
+    """[title bar] + thumbnail | mask overlay | Model 2 mosaic, each px x px. No label, prediction or noise flag.
+    with_mask=False (stage 1 of the review): thumbnail | mosaic only; the mask is not read."""
     img = read_level2(root / "data/train_images" / f"{image_id}.tiff")
     mp = mask_path(root, image_id)
     mask = None
-    if mp.exists():
+    if with_mask and mp.exists():
         mask = read_level2(mp)[..., 0]
         if mask.shape != img.shape[:2]:
             mask = cv2.resize(mask, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
     img, mask = tissue_crop(img, mask)
     a = _square(img, px)
-    if mask is None:
+    if not with_mask:
+        b = None
+    elif mask is None:
         b = np.full((px, px, 3), 235, np.uint8)
         cv2.putText(b, "no mask", (px // 2 - 70, px // 2), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (60, 60, 60), 2)
     else:
         b = _square(overlay(img, mask), px)
     c = _square(np.asarray(mosaic), px)
-    bar = np.full((36, 3 * px + 8, 3), 255, np.uint8)
-    cv2.putText(bar, title, (8, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 2)
     gap = np.full((px, 4, 3), 255, np.uint8)
-    return np.vstack([bar, np.hstack([a, gap, b, gap, c])])
+    body = np.hstack([a, gap, b, gap, c]) if with_mask else np.hstack([a, gap, c])
+    bar = np.full((36, body.shape[1], 3), 255, np.uint8)
+    cv2.putText(bar, title, (8, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 2)
+    return np.vstack([bar, body])
+
+
+# ---------------------------------------------------------------- group differences (added 2026-12-02)
+N_BOOT = 2000
+
+
+def boot_diff(err: np.ndarray, ctrl: np.ndarray, stat, n: int = N_BOOT, seed: int = SEED) -> dict:
+    """stat(error) - stat(control) with a 95% percentile interval; each group resampled with replacement on its own."""
+    err, ctrl = np.asarray(err, float), np.asarray(ctrl, float)
+    err, ctrl = err[~np.isnan(err)], ctrl[~np.isnan(ctrl)]
+    rng = np.random.default_rng(seed)
+    d = np.array([stat(rng.choice(err, len(err))) - stat(rng.choice(ctrl, len(ctrl))) for _ in range(n)])
+    lo, hi = np.percentile(d, [2.5, 97.5])
+    return {"n_error": len(err), "n_control": len(ctrl), "error": stat(err), "control": stat(ctrl),
+            "diff": stat(err) - stat(ctrl), "ci_lo": lo, "ci_hi": hi, "n_boot": n}
+
+
+DIFFS = [("blur", "median", "흐림 점수 중앙값"), ("blur_low", "mean", "흐림 비율 (기준 5,900 고정)"),
+         ("fg_frac", "median", "조직 비율 중앙값 (level 2)"), ("low_tissue", "mean", "조직 적음 비율 (low_tissue.csv)")]
+
+
+def diff_table(m: pd.DataFrame, n: int = N_BOOT) -> pd.DataFrame:
+    e, c = m[m.group == "error"], m[m.group == "control"]
+    rows = []
+    for col, st, name in DIFFS:
+        f = np.median if st == "median" else np.mean
+        rows.append({"metric": col, "stat": st, "name": name, **boot_diff(e[col].astype(float), c[col].astype(float), f, n)})
+    return pd.DataFrame(rows)

@@ -53,3 +53,10 @@ def test_label_columns_blank_without_mask():
     assert m.d_mask_label.tolist()[0] == 2 and np.isnan(m.d_mask_label[1]) and m.mask_closer_to_pred[1] is None
     assert m.mask_closer_to_pred[0] is True or m.mask_closer_to_pred[0] == True
     assert m.mask_closer_to_pred[2] == False
+
+
+def test_boot_diff_interval_contains_shift():
+    rng = np.random.default_rng(1)
+    r = rr.boot_diff(rng.normal(1, 1, 400), rng.normal(0, 1, 3000), np.median, n=500)
+    assert r["ci_lo"] < r["diff"] < r["ci_hi"] and r["ci_lo"] > 0.7 and r["ci_hi"] < 1.3
+    assert rr.boot_diff([1, 2, np.nan], [1, 2], np.mean, n=10)["n_error"] == 2
