@@ -1,0 +1,63 @@
+{
+ "seed": 42,
+ "n_per_cell": 6,
+ "n_ctrl_per_isup": 4,
+ "cells": [
+  {
+   "direction": "under",
+   "isup": 2,
+   "n": 15,
+   "n_sample": 6
+  },
+  {
+   "direction": "under",
+   "isup": 3,
+   "n": 69,
+   "n_sample": 6
+  },
+  {
+   "direction": "under",
+   "isup": 4,
+   "n": 93,
+   "n_sample": 6
+  },
+  {
+   "direction": "under",
+   "isup": 5,
+   "n": 119,
+   "n_sample": 6
+  },
+  {
+   "direction": "over",
+   "isup": 0,
+   "n": 35,
+   "n_sample": 6
+  },
+  {
+   "direction": "over",
+   "isup": 1,
+   "n": 31,
+   "n_sample": 6
+  },
+  {
+   "direction": "over",
+   "isup": 2,
+   "n": 20,
+   "n_sample": 6
+  },
+  {
+   "direction": "over",
+   "isup": 3,
+   "n": 33,
+   "n_sample": 6
+  }
+ ],
+ "control": "radboud, final_2 pred == isup",
+ "n_error": 415,
+ "n_control": 3437,
+ "blur_rule": "median 3x3 Laplacian variance over tissue tiles (mean < 240) of the Model 2 mode 0 mosaic",
+ "blur_threshold": 5900.49203237928,
+ "blur_pct_of_control": 5,
+ "pen_min": 0.05,
+ "mask_min_frac": 0.05
+}
