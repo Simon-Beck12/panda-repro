@@ -1,0 +1,4 @@
+run,n,failures,seconds,workers,max_pixel_diff,n_pixel_diff_slides,n_shape_mismatch
+n20,20,0,2.4,16,0,0,0
+n600,600,0,54.8,16,0,0,0
+n20_rerun,20,0,2.1,16,0,0,0
