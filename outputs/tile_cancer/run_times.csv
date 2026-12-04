@@ -1,0 +1,7 @@
+run,n,failures,seconds,workers,n_ok,n_missing,n_empty,n_shape_mismatch,n_error
+check600,600,0,56.9,16,594,6,0,0,0
+full,10616,0,904.2,16,10512,100,4,0,0
+tissue_check600,600,0,102.4,16,594,6,0,0,0
+tissue_full,10616,0,869.1,16,10512,100,4,0,0
+tissue_check600,600,0,97.9,16,594,6,0,0,0
+tissue_full,10616,0,859.3,16,10512,100,4,0,0

@@ -1,0 +1,18 @@
+{
+ "n": 600,
+ "source_counts": {
+  "mask": 594,
+  "image": 6
+ },
+ "a_tiles_compared": 38400,
+ "a_tiles_different": 0,
+ "a_slides_mask_rule": 594,
+ "a_slides_image_rule": 6,
+ "a_source_matches_mask_presence": true,
+ "b_mode0_cancer_tiles_different": 0,
+ "c_mode0_cancer_tiles_on_background": 0,
+ "tissue_tiles_mode0": 34221,
+ "b_mode2_cancer_tiles_different": 0,
+ "c_mode2_cancer_tiles_on_background": 0,
+ "tissue_tiles_mode2": 33985
+}

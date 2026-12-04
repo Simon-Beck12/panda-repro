@@ -1,0 +1,13 @@
+{
+ "n": 600,
+ "status_counts": {
+  "ok": 594,
+  "missing": 6
+ },
+ "tiles_compared": 38400,
+ "tiles_different": 0,
+ "slides_with_difference": 0,
+ "slides_no_mask_nb23": 6,
+ "cancer_tiles_mode0": 16942,
+ "cancer_tiles_mode2": 16985
+}

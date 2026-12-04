@@ -1,0 +1,51 @@
+{
+ "a": "outputs/model2_drop/drop_random_fold0_seed1222_ep1_a",
+ "b": "outputs/model2_drop/drop_random_fold0_seed1222_ep1_b",
+ "config_equal": false,
+ "metrics_a": {
+  "epoch": 1.0,
+  "lr": 3e-05,
+  "train_loss": 0.42973988119908085,
+  "val_loss": 0.27606937507245316,
+  "val_loss5": 0.28101850195617156,
+  "acc": 47.82375067168189,
+  "qwk": 0.8026666750307034,
+  "qwk_k": 0.7767262769821397,
+  "qwk_r": 0.761949285113048
+ },
+ "metrics_b": {
+  "epoch": 1.0,
+  "lr": 3e-05,
+  "train_loss": 0.42973988119908085,
+  "val_loss": 0.27606937507245316,
+  "val_loss5": 0.28101850195617156,
+  "acc": 47.82375067168189,
+  "qwk": 0.8026666750307034,
+  "qwk_k": 0.7767262769821397,
+  "qwk_r": 0.761949285113048
+ },
+ "metrics_equal": true,
+ "oof_rows": 1861,
+ "oof_equal": true,
+ "max_abs_logit_diff": 0.0,
+ "n_pred_changed": 0,
+ "n_tensors": 513,
+ "n_tensors_different": 0,
+ "max_abs_weight_diff": 0.0,
+ "epoch_s": [
+  248.9,
+  245.7
+ ],
+ "train_img_per_s": [
+  31.9,
+  32.3
+ ],
+ "data_wait_pct": [
+  0.2,
+  0.2
+ ],
+ "gpu_mem_max_mb": [
+  23719.0,
+  23174.0
+ ]
+}

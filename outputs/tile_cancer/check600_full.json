@@ -1,0 +1,10 @@
+{
+ "n": 600,
+ "status_counts": {
+  "ok": 594,
+  "missing": 6
+ },
+ "mode0_rows_equal": 600,
+ "mode2_rows_equal": 600,
+ "status_equal": true
+}

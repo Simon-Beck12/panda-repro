@@ -1,0 +1,9 @@
+17:33:40 final_2_drop_random fold 0 seed 1222: train 7467 (7403 with mask) / valid 1861 -> /home/beck/바탕화면/Kaggle/PANDA/outputs/model2_drop/drop_random_fold0_seed1222_ep1_a
+17:33:40 git 9cd4bc3 uncommitted changes: True (tracked 0, untracked 17)
+17:34:26   it 200/1244 loss 0.5514 26.6 img/s, data wait 0.8%
+17:35:01   it 400/1244 loss 0.4877 29.7 img/s, data wait 0.5%
+17:35:37   it 600/1244 loss 0.4148 30.9 img/s, data wait 0.4%
+17:36:13   it 800/1244 loss 0.3768 31.5 img/s, data wait 0.3%
+17:36:50   it 1000/1244 loss 0.3657 31.7 img/s, data wait 0.3%
+17:37:26   it 1200/1244 loss 0.3439 31.9 img/s, data wait 0.2%
+17:37:50 epoch 1 lr 3e-05 train_loss 0.42974 val_loss 0.27607 val_loss5 0.28102 acc 47.824 qwk 0.80267 qwk_k 0.77673 qwk_r 0.76195 train_s 233.8 val_s 15.1 epoch_s 248.9 train_img_per_s 31.9 gpu_img_per_s 32 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1 gpu_util_mean 94.3 gpu_mem_max_mb 23719 max_alloc_gb 17.02

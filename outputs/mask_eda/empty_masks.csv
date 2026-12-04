@@ -1,0 +1,5 @@
+image_id,provider,isup,gleason_score
+3790f55cad63053e956fb73027179707,karolinska,0,0+0
+4a2ca53f240932e46eaf8959cb3f490a,karolinska,1,3+3
+aaa5732cd49bffddf0d2b7d36fbb0a83,karolinska,1,3+3
+e4215cfc8c41ec04a55431cc413688a9,karolinska,2,3+4

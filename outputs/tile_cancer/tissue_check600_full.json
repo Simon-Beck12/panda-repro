@@ -1,0 +1,10 @@
+{
+ "n": 600,
+ "source_counts": {
+  "mask": 594,
+  "image": 6
+ },
+ "mode0_rows_equal": 600,
+ "mode2_rows_equal": 600,
+ "status_equal": true
+}
