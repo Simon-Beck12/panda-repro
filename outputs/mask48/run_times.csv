@@ -1,0 +1,3 @@
+run,n,failures,seconds,workers,n_ok,n_missing,n_empty,n_shape_mismatch,n_error
+check20,20,0,1.9,16,20,0,0,0,0
+full,10616,0,880.6,16,10512,100,4,0,0

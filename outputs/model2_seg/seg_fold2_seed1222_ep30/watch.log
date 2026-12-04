@@ -1,0 +1,3 @@
+04:59:37 watching pid 747634: stop if non-finite loss, or qwk < 0.7 from epoch 10, or GPU temp >= 90C
+06:52:04 max GPU temperature seen: 76C
+06:52:04 train process ended; final check: ok

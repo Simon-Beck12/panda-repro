@@ -1,0 +1,19 @@
+{
+ "n": 20,
+ "a_mode0_cells_different_from_nb23_path": 0,
+ "a_slides_with_difference": 0,
+ "b_tiles_checked": 1280,
+ "b_cancer_cell_without_cancer_pixel": 0,
+ "b_benign_cell_without_benign_pixel": 0,
+ "b_tissue_cell_without_tissue_pixel": 0,
+ "mode2_cells_per_class": {
+  "0": 14741,
+  "1": 22893,
+  "2": 8446
+ },
+ "mode0_cells_per_class": {
+  "0": 14977,
+  "1": 22649,
+  "2": 8454
+ }
+}

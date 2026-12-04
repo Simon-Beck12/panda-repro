@@ -1,0 +1,9 @@
+00:56:08 final_2_seg fold 0 seed 1222: train 7467 (7403 with mask) / valid 1861 -> /home/beck/바탕화면/Kaggle/PANDA/outputs/model2_seg/seg_fold0_seed1222_ep1_b
+00:56:08 git 5d5f27c uncommitted changes: True (tracked 2, untracked 15)
+00:56:52   it 200/1244 loss 0.7229 cls 0.5518 seg 0.8556 28.1 img/s, data wait 0.8%
+00:57:26   it 400/1244 loss 0.6278 cls 0.5015 seg 0.6313 31.2 img/s, data wait 0.5%
+00:58:00   it 600/1244 loss 0.5510 cls 0.4457 seg 0.5263 32.4 img/s, data wait 0.4%
+00:58:34   it 800/1244 loss 0.4616 cls 0.3663 seg 0.4766 33.0 img/s, data wait 0.3%
+00:59:09   it 1000/1244 loss 0.4350 cls 0.3475 seg 0.4374 33.4 img/s, data wait 0.3%
+00:59:43   it 1200/1244 loss 0.4132 cls 0.3312 seg 0.4102 33.7 img/s, data wait 0.2%
+01:00:04 epoch 1 lr 3e-05 train_loss 0.54901 train_cls_loss 0.43271 train_seg_loss 0.58154 seg_counted_cell_frac 0.80135 val_loss 0.25493 val_loss5 0.26761 acc 48.146 qwk 0.81493 qwk_k 0.79954 qwk_r 0.77228 train_s 221.3 val_s 13.7 epoch_s 235 train_img_per_s 33.7 gpu_img_per_s 33.8 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.3 gpu_util_mean 91.1 gpu_mem_max_mb 22516 max_alloc_gb 17.05

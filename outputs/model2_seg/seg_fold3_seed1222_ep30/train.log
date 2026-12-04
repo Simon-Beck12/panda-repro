@@ -1,0 +1,213 @@
+06:52:08 final_2_seg fold 3 seed 1222: train 7446 (7395 with mask) / valid 1882 -> /home/beck/바탕화면/Kaggle/PANDA/outputs/model2_seg/seg_fold3_seed1222_ep30
+06:52:08 git 5d5f27c uncommitted changes: True (tracked 2, untracked 18)
+06:52:10 wandb run: model2_seg/seg_fold3_seed1222_ep30 (https://forge.coreweave.com/wandb/beckpro/panda-repro/runs/uh9tcgyl)
+06:52:52   it 200/1241 loss 0.7115 cls 0.5436 seg 0.8398 28.0 img/s, data wait 0.7%
+06:53:27   it 400/1241 loss 0.6200 cls 0.4941 seg 0.6295 31.2 img/s, data wait 0.4%
+06:54:01   it 600/1241 loss 0.5430 cls 0.4348 seg 0.5412 32.4 img/s, data wait 0.3%
+06:54:35   it 800/1241 loss 0.4746 cls 0.3817 seg 0.4647 33.0 img/s, data wait 0.3%
+06:55:09   it 1000/1241 loss 0.4574 cls 0.3708 seg 0.4328 33.4 img/s, data wait 0.2%
+06:55:43   it 1200/1241 loss 0.4202 cls 0.3381 seg 0.4105 33.7 img/s, data wait 0.2%
+06:56:04 epoch 1 lr 3e-05 train_loss 0.54879 train_cls_loss 0.43303 train_seg_loss 0.5788 seg_counted_cell_frac 0.80334 val_loss 0.26031 val_loss5 0.28109 acc 51.753 qwk 0.78024 qwk_k 0.7404 qwk_r 0.75112 train_s 220.7 val_s 13.7 epoch_s 234.4 train_img_per_s 33.7 gpu_img_per_s 33.8 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.3 gpu_util_mean 91.2 gpu_mem_max_mb 22397 max_alloc_gb 17.05
+06:56:39   it 200/1241 loss 0.4630 cls 0.3928 seg 0.3509 34.5 img/s, data wait 1.3%
+06:57:13   it 400/1241 loss 0.4123 cls 0.3517 seg 0.3029 34.8 img/s, data wait 0.7%
+06:57:47   it 600/1241 loss 0.3617 cls 0.3061 seg 0.2781 34.9 img/s, data wait 0.5%
+06:58:21   it 800/1241 loss 0.3314 cls 0.2758 seg 0.2778 35.0 img/s, data wait 0.4%
+06:58:56   it 1000/1241 loss 0.3534 cls 0.3005 seg 0.2645 35.0 img/s, data wait 0.3%
+06:59:30   it 1200/1241 loss 0.3294 cls 0.2750 seg 0.2717 35.0 img/s, data wait 0.3%
+06:59:48 epoch 2 lr 0.0003 train_loss 0.37139 train_cls_loss 0.31277 train_seg_loss 0.29313 seg_counted_cell_frac 0.80498 val_loss 0.18545 val_loss5 0.20311 acc 64.346 qwk 0.88324 qwk_k 0.86864 qwk_r 0.86118 train_s 212.7 val_s 10.7 epoch_s 223.5 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.6 data_wait_pct 0.3 val_data_wait_pct 1.6 gpu_util_mean 95.3 gpu_mem_max_mb 22397 max_alloc_gb 17.05
+07:00:23   it 200/1241 loss 0.2797 cls 0.2300 seg 0.2485 34.7 img/s, data wait 0.8%
+07:00:57   it 400/1241 loss 0.2972 cls 0.2464 seg 0.2539 34.9 img/s, data wait 0.4%
+07:01:31   it 600/1241 loss 0.3046 cls 0.2556 seg 0.2453 35.0 img/s, data wait 0.3%
+07:02:05   it 800/1241 loss 0.3083 cls 0.2611 seg 0.2361 35.0 img/s, data wait 0.2%
+07:02:39   it 1000/1241 loss 0.2691 cls 0.2227 seg 0.2320 35.0 img/s, data wait 0.2%
+07:03:14   it 1200/1241 loss 0.2635 cls 0.2176 seg 0.2296 35.0 img/s, data wait 0.2%
+07:03:32 epoch 3 lr 0.00029918 train_loss 0.28423 train_cls_loss 0.23625 train_seg_loss 0.2399 seg_counted_cell_frac 0.80412 val_loss 0.1797 val_loss5 0.20218 acc 61.955 qwk 0.88361 qwk_k 0.88895 qwk_r 0.84981 train_s 212.6 val_s 10.8 epoch_s 223.3 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96.1 gpu_mem_max_mb 22397 max_alloc_gb 17.05
+07:04:06   it 200/1241 loss 0.2509 cls 0.2078 seg 0.2153 34.6 img/s, data wait 0.7%
+07:04:40   it 400/1241 loss 0.2290 cls 0.1863 seg 0.2133 34.9 img/s, data wait 0.4%
+07:05:15   it 600/1241 loss 0.2481 cls 0.2061 seg 0.2100 34.9 img/s, data wait 0.3%
+07:05:49   it 800/1241 loss 0.2584 cls 0.2137 seg 0.2239 34.9 img/s, data wait 0.2%
+07:06:23   it 1000/1241 loss 0.2254 cls 0.1818 seg 0.2178 35.0 img/s, data wait 0.2%
+07:06:57   it 1200/1241 loss 0.2686 cls 0.2234 seg 0.2257 35.0 img/s, data wait 0.2%
+07:07:16 epoch 4 lr 0.00029672 train_loss 0.24882 train_cls_loss 0.2047 train_seg_loss 0.2206 seg_counted_cell_frac 0.80392 val_loss 0.15731 val_loss5 0.17811 acc 65.037 qwk 0.90543 qwk_k 0.91326 qwk_r 0.87588 train_s 212.7 val_s 11 epoch_s 223.7 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96.1 gpu_mem_max_mb 22397 max_alloc_gb 17.05
+07:07:50   it 200/1241 loss 0.2098 cls 0.1679 seg 0.2094 34.5 img/s, data wait 1.1%
+07:08:25   it 400/1241 loss 0.2163 cls 0.1728 seg 0.2176 34.8 img/s, data wait 0.6%
+07:08:59   it 600/1241 loss 0.2475 cls 0.2052 seg 0.2112 34.9 img/s, data wait 0.4%
+07:09:33   it 800/1241 loss 0.2106 cls 0.1708 seg 0.1993 35.0 img/s, data wait 0.3%
+07:10:07   it 1000/1241 loss 0.2144 cls 0.1719 seg 0.2125 35.0 img/s, data wait 0.3%
+07:10:41   it 1200/1241 loss 0.2212 cls 0.1793 seg 0.2093 35.0 img/s, data wait 0.2%
+07:11:00 epoch 5 lr 0.00029266 train_loss 0.22331 train_cls_loss 0.18136 train_seg_loss 0.20975 seg_counted_cell_frac 0.80457 val_loss 0.14434 val_loss5 0.16459 acc 71.892 qwk 0.90923 qwk_k 0.91982 qwk_r 0.8803 train_s 212.6 val_s 11 epoch_s 223.6 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.7 gpu_util_mean 91.6 gpu_mem_max_mb 22397 max_alloc_gb 17.05
+07:11:34   it 200/1241 loss 0.2040 cls 0.1629 seg 0.2056 34.5 img/s, data wait 1.1%
+07:12:08   it 400/1241 loss 0.2169 cls 0.1761 seg 0.2043 34.8 img/s, data wait 0.6%
+07:12:43   it 600/1241 loss 0.2103 cls 0.1691 seg 0.2061 34.9 img/s, data wait 0.4%
+07:13:17   it 800/1241 loss 0.2207 cls 0.1801 seg 0.2030 35.0 img/s, data wait 0.3%
+07:13:51   it 1000/1241 loss 0.2149 cls 0.1748 seg 0.2009 35.0 img/s, data wait 0.3%
+07:14:25   it 1200/1241 loss 0.2229 cls 0.1829 seg 0.1997 35.0 img/s, data wait 0.2%
+07:14:43 epoch 6 lr 0.00028703 train_loss 0.21154 train_cls_loss 0.17075 train_seg_loss 0.20393 seg_counted_cell_frac 0.80345 val_loss 0.1407 val_loss5 0.15695 acc 70.723 qwk 0.91494 qwk_k 0.92447 qwk_r 0.88584 train_s 212.6 val_s 10.9 epoch_s 223.5 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.4 gpu_util_mean 96.3 gpu_mem_max_mb 22477 max_alloc_gb 17.05
+07:15:18   it 200/1241 loss 0.2117 cls 0.1724 seg 0.1965 34.6 img/s, data wait 0.7%
+07:15:52   it 400/1241 loss 0.1842 cls 0.1463 seg 0.1896 34.9 img/s, data wait 0.4%
+07:16:26   it 600/1241 loss 0.1875 cls 0.1498 seg 0.1886 34.9 img/s, data wait 0.3%
+07:17:01   it 800/1241 loss 0.2035 cls 0.1633 seg 0.2011 35.0 img/s, data wait 0.2%
+07:17:35   it 1000/1241 loss 0.1722 cls 0.1347 seg 0.1873 35.0 img/s, data wait 0.2%
+07:18:09   it 1200/1241 loss 0.1856 cls 0.1466 seg 0.1950 35.0 img/s, data wait 0.2%
+07:18:27 epoch 7 lr 0.0002799 train_loss 0.1996 train_cls_loss 0.16002 train_seg_loss 0.19788 seg_counted_cell_frac 0.80236 val_loss 0.1553 val_loss5 0.17137 acc 68.704 qwk 0.91514 qwk_k 0.91785 qwk_r 0.89156 train_s 212.6 val_s 10.7 epoch_s 223.2 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.3 gpu_util_mean 96.2 gpu_mem_max_mb 22461 max_alloc_gb 17.05
+07:19:02   it 200/1241 loss 0.1972 cls 0.1590 seg 0.1910 34.7 img/s, data wait 0.6%
+07:19:36   it 400/1241 loss 0.1943 cls 0.1534 seg 0.2046 34.9 img/s, data wait 0.3%
+07:20:10   it 600/1241 loss 0.1942 cls 0.1557 seg 0.1927 35.0 img/s, data wait 0.3%
+07:20:44   it 800/1241 loss 0.1646 cls 0.1265 seg 0.1902 35.0 img/s, data wait 0.2%
+07:21:18   it 1000/1241 loss 0.2120 cls 0.1741 seg 0.1896 35.0 img/s, data wait 0.2%
+07:21:53   it 1200/1241 loss 0.1720 cls 0.1320 seg 0.2002 35.0 img/s, data wait 0.2%
+07:22:11 epoch 8 lr 0.00027135 train_loss 0.18955 train_cls_loss 0.15046 train_seg_loss 0.19544 seg_counted_cell_frac 0.80343 val_loss 0.16291 val_loss5 0.17917 acc 66.047 qwk 0.91102 qwk_k 0.8997 qwk_r 0.89933 train_s 212.7 val_s 10.6 epoch_s 223.3 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96 gpu_mem_max_mb 22461 max_alloc_gb 17.05
+07:22:45   it 200/1241 loss 0.1730 cls 0.1357 seg 0.1862 34.6 img/s, data wait 0.7%
+07:23:19   it 400/1241 loss 0.1684 cls 0.1300 seg 0.1918 34.8 img/s, data wait 0.4%
+07:23:54   it 600/1241 loss 0.1801 cls 0.1410 seg 0.1955 34.9 img/s, data wait 0.3%
+07:24:28   it 800/1241 loss 0.1790 cls 0.1412 seg 0.1889 35.0 img/s, data wait 0.3%
+07:25:02   it 1000/1241 loss 0.1813 cls 0.1450 seg 0.1815 35.0 img/s, data wait 0.2%
+07:25:36   it 1200/1241 loss 0.1687 cls 0.1299 seg 0.1936 35.0 img/s, data wait 0.2%
+07:25:54 epoch 9 lr 0.00026147 train_loss 0.17877 train_cls_loss 0.14086 train_seg_loss 0.18957 seg_counted_cell_frac 0.80292 val_loss 0.13282 val_loss5 0.14634 acc 73.698 qwk 0.9254 qwk_k 0.93941 qwk_r 0.89733 train_s 212.5 val_s 10.6 epoch_s 223.2 train_img_per_s 35 gpu_img_per_s 35.1 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.7 gpu_util_mean 96.2 gpu_mem_max_mb 22461 max_alloc_gb 17.05
+07:26:29   it 200/1241 loss 0.1809 cls 0.1426 seg 0.1915 34.7 img/s, data wait 0.5%
+07:27:03   it 400/1241 loss 0.1682 cls 0.1322 seg 0.1800 34.9 img/s, data wait 0.3%
+07:27:37   it 600/1241 loss 0.1488 cls 0.1114 seg 0.1866 35.0 img/s, data wait 0.3%
+07:28:11   it 800/1241 loss 0.1514 cls 0.1154 seg 0.1802 35.0 img/s, data wait 0.2%
+07:28:45   it 1000/1241 loss 0.1616 cls 0.1237 seg 0.1898 35.0 img/s, data wait 0.2%
+07:29:19   it 1200/1241 loss 0.1795 cls 0.1430 seg 0.1823 35.1 img/s, data wait 0.2%
+07:29:37 epoch 10 lr 0.00025037 train_loss 0.17109 train_cls_loss 0.1339 train_seg_loss 0.18596 seg_counted_cell_frac 0.80303 val_loss 0.12408 val_loss5 0.14167 acc 74.867 qwk 0.92577 qwk_k 0.92894 qwk_r 0.90488 train_s 212.4 val_s 10.6 epoch_s 223 train_img_per_s 35.1 gpu_img_per_s 35.1 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96 gpu_mem_max_mb 22397 max_alloc_gb 17.05
+07:30:12   it 200/1241 loss 0.1509 cls 0.1140 seg 0.1845 34.7 img/s, data wait 0.7%
+07:30:46   it 400/1241 loss 0.1546 cls 0.1191 seg 0.1775 34.9 img/s, data wait 0.4%
+07:31:21   it 600/1241 loss 0.1461 cls 0.1115 seg 0.1733 34.8 img/s, data wait 0.3%
+07:31:55   it 800/1241 loss 0.1610 cls 0.1246 seg 0.1820 34.9 img/s, data wait 0.2%
+07:32:29   it 1000/1241 loss 0.1523 cls 0.1159 seg 0.1821 34.9 img/s, data wait 0.2%
+07:33:03   it 1200/1241 loss 0.1689 cls 0.1313 seg 0.1880 35.0 img/s, data wait 0.2%
+07:33:21 epoch 11 lr 0.00023817 train_loss 0.16521 train_cls_loss 0.12814 train_seg_loss 0.18533 seg_counted_cell_frac 0.80475 val_loss 0.1361 val_loss5 0.14993 acc 73.911 qwk 0.9251 qwk_k 0.93133 qwk_r 0.90419 train_s 212.9 val_s 10.6 epoch_s 223.5 train_img_per_s 35 gpu_img_per_s 35 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.6 gpu_util_mean 96.5 gpu_mem_max_mb 22473 max_alloc_gb 17.05
+07:33:56   it 200/1241 loss 0.1534 cls 0.1164 seg 0.1850 34.7 img/s, data wait 0.5%
+07:34:30   it 400/1241 loss 0.1560 cls 0.1204 seg 0.1780 34.9 img/s, data wait 0.3%
+07:35:04   it 600/1241 loss 0.1651 cls 0.1292 seg 0.1796 35.0 img/s, data wait 0.2%
+07:35:38   it 800/1241 loss 0.1507 cls 0.1141 seg 0.1832 35.0 img/s, data wait 0.2%
+07:36:13   it 1000/1241 loss 0.1626 cls 0.1270 seg 0.1779 34.9 img/s, data wait 0.2%
+07:36:47   it 1200/1241 loss 0.1743 cls 0.1369 seg 0.1872 35.0 img/s, data wait 0.2%
+07:37:05 epoch 12 lr 0.000225 train_loss 0.16027 train_cls_loss 0.12414 train_seg_loss 0.18068 seg_counted_cell_frac 0.80557 val_loss 0.1363 val_loss5 0.15263 acc 73.167 qwk 0.92351 qwk_k 0.93277 qwk_r 0.90029 train_s 212.9 val_s 10.5 epoch_s 223.4 train_img_per_s 35 gpu_img_per_s 35 data_wait_s 0.3 data_wait_pct 0.2 val_data_wait_pct 1.7 gpu_util_mean 96.3 gpu_mem_max_mb 22396 max_alloc_gb 17.05
+07:37:40   it 200/1241 loss 0.1531 cls 0.1167 seg 0.1820 34.7 img/s, data wait 0.7%
+07:38:14   it 400/1241 loss 0.1527 cls 0.1176 seg 0.1754 35.0 img/s, data wait 0.4%
+07:38:48   it 600/1241 loss 0.1608 cls 0.1248 seg 0.1800 35.0 img/s, data wait 0.3%
+07:39:22   it 800/1241 loss 0.1466 cls 0.1117 seg 0.1743 35.1 img/s, data wait 0.2%
+07:39:56   it 1000/1241 loss 0.1334 cls 0.0998 seg 0.1679 35.1 img/s, data wait 0.2%
+07:40:30   it 1200/1241 loss 0.1552 cls 0.1194 seg 0.1788 35.1 img/s, data wait 0.2%
+07:40:48 epoch 13 lr 0.00021101 train_loss 0.15099 train_cls_loss 0.11547 train_seg_loss 0.1776 seg_counted_cell_frac 0.80519 val_loss 0.13407 val_loss5 0.147 acc 70.935 qwk 0.92941 qwk_k 0.92988 qwk_r 0.9124 train_s 212.2 val_s 10.6 epoch_s 222.7 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.7 gpu_util_mean 96.2 gpu_mem_max_mb 22396 max_alloc_gb 17.05
+07:41:23   it 200/1241 loss 0.1448 cls 0.1094 seg 0.1770 34.8 img/s, data wait 0.6%
+07:41:57   it 400/1241 loss 0.1443 cls 0.1080 seg 0.1816 35.0 img/s, data wait 0.4%
+07:42:31   it 600/1241 loss 0.1320 cls 0.0977 seg 0.1716 35.0 img/s, data wait 0.3%
+07:43:05   it 800/1241 loss 0.1413 cls 0.1057 seg 0.1780 35.1 img/s, data wait 0.2%
+07:43:39   it 1000/1241 loss 0.1631 cls 0.1270 seg 0.1805 35.1 img/s, data wait 0.2%
+07:44:13   it 1200/1241 loss 0.1531 cls 0.1187 seg 0.1720 35.1 img/s, data wait 0.2%
+07:44:31 epoch 14 lr 0.00019635 train_loss 0.1475 train_cls_loss 0.11175 train_seg_loss 0.17878 seg_counted_cell_frac 0.8028 val_loss 0.11811 val_loss5 0.13575 acc 74.23 qwk 0.93737 qwk_k 0.9442 qwk_r 0.91716 train_s 212.2 val_s 10.5 epoch_s 222.7 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+07:45:06   it 200/1241 loss 0.1380 cls 0.1046 seg 0.1666 34.7 img/s, data wait 0.8%
+07:45:40   it 400/1241 loss 0.1431 cls 0.1081 seg 0.1751 34.9 img/s, data wait 0.5%
+07:46:14   it 600/1241 loss 0.1394 cls 0.1028 seg 0.1831 35.0 img/s, data wait 0.3%
+07:46:48   it 800/1241 loss 0.1429 cls 0.1065 seg 0.1820 35.0 img/s, data wait 0.3%
+07:47:22   it 1000/1241 loss 0.1356 cls 0.1027 seg 0.1645 35.1 img/s, data wait 0.2%
+07:47:56   it 1200/1241 loss 0.1513 cls 0.1174 seg 0.1693 35.1 img/s, data wait 0.2%
+07:48:14 epoch 15 lr 0.00018119 train_loss 0.13969 train_cls_loss 0.10469 train_seg_loss 0.17499 seg_counted_cell_frac 0.80257 val_loss 0.13183 val_loss5 0.14823 acc 75.133 qwk 0.92427 qwk_k 0.92394 qwk_r 0.90587 train_s 212.1 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.2 gpu_util_mean 96.4 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+07:48:49   it 200/1241 loss 0.1355 cls 0.1018 seg 0.1683 34.8 img/s, data wait 0.6%
+07:49:23   it 400/1241 loss 0.1335 cls 0.1009 seg 0.1632 35.0 img/s, data wait 0.3%
+07:49:57   it 600/1241 loss 0.1374 cls 0.1030 seg 0.1720 35.1 img/s, data wait 0.2%
+07:50:31   it 800/1241 loss 0.1205 cls 0.0853 seg 0.1763 35.1 img/s, data wait 0.2%
+07:51:05   it 1000/1241 loss 0.1375 cls 0.1018 seg 0.1785 35.1 img/s, data wait 0.2%
+07:51:39   it 1200/1241 loss 0.1415 cls 0.1071 seg 0.1720 35.1 img/s, data wait 0.2%
+07:51:57 epoch 16 lr 0.00016568 train_loss 0.13443 train_cls_loss 0.099904 train_seg_loss 0.17265 seg_counted_cell_frac 0.80253 val_loss 0.12668 val_loss5 0.14129 acc 75.345 qwk 0.93696 qwk_k 0.94492 qwk_r 0.91639 train_s 212 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.3 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96.3 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+07:52:32   it 200/1241 loss 0.1226 cls 0.0865 seg 0.1802 34.7 img/s, data wait 0.9%
+07:53:06   it 400/1241 loss 0.1391 cls 0.1042 seg 0.1745 35.0 img/s, data wait 0.5%
+07:53:40   it 600/1241 loss 0.1458 cls 0.1115 seg 0.1717 35.0 img/s, data wait 0.3%
+07:54:14   it 800/1241 loss 0.1347 cls 0.1008 seg 0.1692 35.1 img/s, data wait 0.3%
+07:54:48   it 1000/1241 loss 0.1140 cls 0.0809 seg 0.1654 35.1 img/s, data wait 0.2%
+07:55:22   it 1200/1241 loss 0.1214 cls 0.0871 seg 0.1711 35.1 img/s, data wait 0.2%
+07:55:40 epoch 17 lr 0.00015 train_loss 0.12929 train_cls_loss 0.095054 train_seg_loss 0.17118 seg_counted_cell_frac 0.80277 val_loss 0.11696 val_loss5 0.1321 acc 77.099 qwk 0.94102 qwk_k 0.9436 qwk_r 0.92488 train_s 212 val_s 10.6 epoch_s 222.5 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 95.8 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+07:56:14   it 200/1241 loss 0.1152 cls 0.0810 seg 0.1712 34.8 img/s, data wait 0.6%
+07:56:49   it 400/1241 loss 0.1176 cls 0.0845 seg 0.1655 34.9 img/s, data wait 0.3%
+07:57:23   it 600/1241 loss 0.1287 cls 0.0965 seg 0.1611 35.0 img/s, data wait 0.3%
+07:57:57   it 800/1241 loss 0.1241 cls 0.0908 seg 0.1661 35.1 img/s, data wait 0.2%
+07:58:31   it 1000/1241 loss 0.1155 cls 0.0813 seg 0.1711 35.1 img/s, data wait 0.2%
+07:59:05   it 1200/1241 loss 0.1379 cls 0.1016 seg 0.1815 35.1 img/s, data wait 0.2%
+07:59:23 epoch 18 lr 0.00013432 train_loss 0.12355 train_cls_loss 0.089626 train_seg_loss 0.16963 seg_counted_cell_frac 0.80305 val_loss 0.12835 val_loss5 0.14424 acc 75.452 qwk 0.93051 qwk_k 0.93565 qwk_r 0.91134 train_s 212.1 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.6 gpu_util_mean 95.5 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+07:59:57   it 200/1241 loss 0.1159 cls 0.0820 seg 0.1695 34.7 img/s, data wait 0.7%
+08:00:31   it 400/1241 loss 0.1119 cls 0.0782 seg 0.1684 34.9 img/s, data wait 0.4%
+08:01:06   it 600/1241 loss 0.1291 cls 0.0949 seg 0.1713 35.0 img/s, data wait 0.3%
+08:01:40   it 800/1241 loss 0.1161 cls 0.0845 seg 0.1582 35.0 img/s, data wait 0.2%
+08:02:14   it 1000/1241 loss 0.1144 cls 0.0782 seg 0.1809 35.1 img/s, data wait 0.2%
+08:02:48   it 1200/1241 loss 0.1258 cls 0.0924 seg 0.1668 35.1 img/s, data wait 0.2%
+08:03:06 epoch 19 lr 0.00011881 train_loss 0.12041 train_cls_loss 0.086581 train_seg_loss 0.16914 seg_counted_cell_frac 0.80163 val_loss 0.11951 val_loss5 0.13262 acc 76.196 qwk 0.93579 qwk_k 0.94629 qwk_r 0.9116 train_s 212.2 val_s 10.5 epoch_s 222.8 train_img_per_s 35.1 gpu_img_per_s 35.1 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.6 gpu_util_mean 96.7 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:03:40   it 200/1241 loss 0.1078 cls 0.0741 seg 0.1684 34.7 img/s, data wait 0.8%
+08:04:15   it 400/1241 loss 0.1217 cls 0.0891 seg 0.1631 34.9 img/s, data wait 0.4%
+08:04:49   it 600/1241 loss 0.1209 cls 0.0876 seg 0.1663 35.0 img/s, data wait 0.3%
+08:05:23   it 800/1241 loss 0.1085 cls 0.0735 seg 0.1752 35.1 img/s, data wait 0.3%
+08:05:57   it 1000/1241 loss 0.1091 cls 0.0763 seg 0.1640 35.1 img/s, data wait 0.2%
+08:06:31   it 1200/1241 loss 0.1070 cls 0.0726 seg 0.1717 35.1 img/s, data wait 0.2%
+08:06:49 epoch 20 lr 0.00010365 train_loss 0.11581 train_cls_loss 0.082116 train_seg_loss 0.16846 seg_counted_cell_frac 0.80401 val_loss 0.12495 val_loss5 0.13968 acc 77.365 qwk 0.93653 qwk_k 0.9418 qwk_r 0.91789 train_s 212.1 val_s 10.5 epoch_s 222.7 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.3 gpu_util_mean 95.7 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:07:23   it 200/1241 loss 0.0976 cls 0.0632 seg 0.1722 34.8 img/s, data wait 0.7%
+08:07:57   it 400/1241 loss 0.1139 cls 0.0798 seg 0.1701 35.0 img/s, data wait 0.4%
+08:08:32   it 600/1241 loss 0.1095 cls 0.0761 seg 0.1666 35.1 img/s, data wait 0.3%
+08:09:06   it 800/1241 loss 0.1266 cls 0.0943 seg 0.1612 35.1 img/s, data wait 0.2%
+08:09:40   it 1000/1241 loss 0.1093 cls 0.0761 seg 0.1660 35.1 img/s, data wait 0.2%
+08:10:14   it 1200/1241 loss 0.1206 cls 0.0877 seg 0.1644 35.1 img/s, data wait 0.2%
+08:10:32 epoch 21 lr 8.899e-05 train_loss 0.11094 train_cls_loss 0.077505 train_seg_loss 0.16716 seg_counted_cell_frac 0.80529 val_loss 0.10741 val_loss5 0.12254 acc 77.683 qwk 0.94574 qwk_k 0.9524 qwk_r 0.92751 train_s 211.9 val_s 10.5 epoch_s 222.4 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.2 gpu_util_mean 95.8 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:11:06   it 200/1241 loss 0.1035 cls 0.0694 seg 0.1704 34.8 img/s, data wait 0.8%
+08:11:40   it 400/1241 loss 0.1057 cls 0.0726 seg 0.1652 34.9 img/s, data wait 0.5%
+08:12:14   it 600/1241 loss 0.1048 cls 0.0724 seg 0.1623 35.0 img/s, data wait 0.3%
+08:12:49   it 800/1241 loss 0.1264 cls 0.0933 seg 0.1654 35.1 img/s, data wait 0.3%
+08:13:23   it 1000/1241 loss 0.1005 cls 0.0661 seg 0.1717 35.1 img/s, data wait 0.2%
+08:13:57   it 1200/1241 loss 0.1075 cls 0.0758 seg 0.1588 35.1 img/s, data wait 0.2%
+08:14:15 epoch 22 lr 7.5e-05 train_loss 0.10658 train_cls_loss 0.073462 train_seg_loss 0.16561 seg_counted_cell_frac 0.80537 val_loss 0.10884 val_loss5 0.12386 acc 76.993 qwk 0.94504 qwk_k 0.95474 qwk_r 0.92381 train_s 212.1 val_s 10.6 epoch_s 222.7 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.4 gpu_util_mean 96.1 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:14:49   it 200/1241 loss 0.1106 cls 0.0777 seg 0.1643 34.8 img/s, data wait 0.7%
+08:15:23   it 400/1241 loss 0.0999 cls 0.0683 seg 0.1582 35.0 img/s, data wait 0.4%
+08:15:57   it 600/1241 loss 0.0891 cls 0.0562 seg 0.1643 35.1 img/s, data wait 0.3%
+08:16:32   it 800/1241 loss 0.0957 cls 0.0635 seg 0.1608 35.1 img/s, data wait 0.2%
+08:17:06   it 1000/1241 loss 0.1037 cls 0.0713 seg 0.1620 35.1 img/s, data wait 0.2%
+08:17:40   it 1200/1241 loss 0.1073 cls 0.0747 seg 0.1630 35.1 img/s, data wait 0.2%
+08:17:57 epoch 23 lr 6.1832e-05 train_loss 0.10107 train_cls_loss 0.068305 train_seg_loss 0.16383 seg_counted_cell_frac 0.8027 val_loss 0.11017 val_loss5 0.12291 acc 77.896 qwk 0.94756 qwk_k 0.94994 qwk_r 0.93344 train_s 212 val_s 10.5 epoch_s 222.5 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.4 gpu_util_mean 96.5 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:18:32   it 200/1241 loss 0.0917 cls 0.0603 seg 0.1570 34.8 img/s, data wait 0.6%
+08:19:06   it 400/1241 loss 0.0975 cls 0.0624 seg 0.1753 35.0 img/s, data wait 0.4%
+08:19:40   it 600/1241 loss 0.0938 cls 0.0615 seg 0.1618 35.0 img/s, data wait 0.3%
+08:20:14   it 800/1241 loss 0.0981 cls 0.0672 seg 0.1546 35.1 img/s, data wait 0.2%
+08:20:48   it 1000/1241 loss 0.0874 cls 0.0549 seg 0.1626 35.1 img/s, data wait 0.2%
+08:21:23   it 1200/1241 loss 0.0953 cls 0.0633 seg 0.1599 35.1 img/s, data wait 0.2%
+08:21:40 epoch 24 lr 4.963e-05 train_loss 0.097634 train_cls_loss 0.065139 train_seg_loss 0.16248 seg_counted_cell_frac 0.80239 val_loss 0.11442 val_loss5 0.1282 acc 78.64 qwk 0.9462 qwk_k 0.94832 qwk_r 0.93141 train_s 212 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96.7 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:22:15   it 200/1241 loss 0.0929 cls 0.0612 seg 0.1588 34.7 img/s, data wait 0.9%
+08:22:49   it 400/1241 loss 0.0985 cls 0.0657 seg 0.1640 34.9 img/s, data wait 0.5%
+08:23:23   it 600/1241 loss 0.0954 cls 0.0633 seg 0.1607 35.0 img/s, data wait 0.3%
+08:23:57   it 800/1241 loss 0.0825 cls 0.0508 seg 0.1588 35.1 img/s, data wait 0.3%
+08:24:31   it 1000/1241 loss 0.0960 cls 0.0631 seg 0.1644 35.1 img/s, data wait 0.2%
+08:25:06   it 1200/1241 loss 0.0987 cls 0.0659 seg 0.1639 35.1 img/s, data wait 0.2%
+08:25:23 epoch 25 lr 3.8528e-05 train_loss 0.093642 train_cls_loss 0.061136 train_seg_loss 0.16253 seg_counted_cell_frac 0.80473 val_loss 0.11168 val_loss5 0.12385 acc 79.277 qwk 0.9503 qwk_k 0.95122 qwk_r 0.93745 train_s 212.1 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96.5 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:25:58   it 200/1241 loss 0.0974 cls 0.0656 seg 0.1593 34.8 img/s, data wait 0.8%
+08:26:32   it 400/1241 loss 0.0965 cls 0.0650 seg 0.1576 35.0 img/s, data wait 0.4%
+08:27:06   it 600/1241 loss 0.0836 cls 0.0521 seg 0.1575 35.0 img/s, data wait 0.3%
+08:27:40   it 800/1241 loss 0.1023 cls 0.0697 seg 0.1627 35.1 img/s, data wait 0.3%
+08:28:14   it 1000/1241 loss 0.0832 cls 0.0512 seg 0.1601 35.1 img/s, data wait 0.2%
+08:28:48   it 1200/1241 loss 0.0857 cls 0.0536 seg 0.1605 35.1 img/s, data wait 0.2%
+08:29:06 epoch 26 lr 2.8647e-05 train_loss 0.09143 train_cls_loss 0.059026 train_seg_loss 0.16202 seg_counted_cell_frac 0.80521 val_loss 0.11395 val_loss5 0.12366 acc 78.852 qwk 0.94941 qwk_k 0.95047 qwk_r 0.93624 train_s 212.1 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.7 gpu_util_mean 92.5 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:29:41   it 200/1241 loss 0.0755 cls 0.0456 seg 0.1494 34.9 img/s, data wait 0.5%
+08:30:15   it 400/1241 loss 0.0829 cls 0.0499 seg 0.1654 35.0 img/s, data wait 0.3%
+08:30:49   it 600/1241 loss 0.0901 cls 0.0560 seg 0.1705 35.1 img/s, data wait 0.2%
+08:31:23   it 800/1241 loss 0.0984 cls 0.0658 seg 0.1632 35.1 img/s, data wait 0.2%
+08:31:57   it 1000/1241 loss 0.0978 cls 0.0670 seg 0.1540 35.1 img/s, data wait 0.2%
+08:32:31   it 1200/1241 loss 0.0870 cls 0.0552 seg 0.1588 35.1 img/s, data wait 0.2%
+08:32:49 epoch 27 lr 2.0096e-05 train_loss 0.090065 train_cls_loss 0.057866 train_seg_loss 0.161 seg_counted_cell_frac 0.80189 val_loss 0.10807 val_loss5 0.12106 acc 78.48 qwk 0.95008 qwk_k 0.94913 qwk_r 0.93853 train_s 212 val_s 10.5 epoch_s 222.5 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.3 data_wait_pct 0.2 val_data_wait_pct 1.2 gpu_util_mean 96.2 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:33:24   it 200/1241 loss 0.0923 cls 0.0588 seg 0.1678 34.8 img/s, data wait 0.7%
+08:33:58   it 400/1241 loss 0.0803 cls 0.0472 seg 0.1655 34.9 img/s, data wait 0.4%
+08:34:32   it 600/1241 loss 0.0845 cls 0.0527 seg 0.1588 35.0 img/s, data wait 0.3%
+08:35:06   it 800/1241 loss 0.0844 cls 0.0530 seg 0.1571 35.0 img/s, data wait 0.2%
+08:35:40   it 1000/1241 loss 0.0942 cls 0.0615 seg 0.1634 35.1 img/s, data wait 0.2%
+08:36:15   it 1200/1241 loss 0.0910 cls 0.0586 seg 0.1621 35.1 img/s, data wait 0.2%
+08:36:32 epoch 28 lr 1.2968e-05 train_loss 0.087437 train_cls_loss 0.055355 train_seg_loss 0.16041 seg_counted_cell_frac 0.804 val_loss 0.11061 val_loss5 0.12368 acc 79.118 qwk 0.94896 qwk_k 0.95136 qwk_r 0.93477 train_s 212.3 val_s 10.5 epoch_s 222.8 train_img_per_s 35.1 gpu_img_per_s 35.1 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.2 gpu_util_mean 96.2 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:37:07   it 200/1241 loss 0.0839 cls 0.0523 seg 0.1581 34.7 img/s, data wait 0.7%
+08:37:41   it 400/1241 loss 0.0859 cls 0.0532 seg 0.1633 34.9 img/s, data wait 0.4%
+08:38:15   it 600/1241 loss 0.0782 cls 0.0468 seg 0.1568 35.0 img/s, data wait 0.3%
+08:38:49   it 800/1241 loss 0.0862 cls 0.0543 seg 0.1595 35.1 img/s, data wait 0.2%
+08:39:23   it 1000/1241 loss 0.0813 cls 0.0491 seg 0.1611 35.1 img/s, data wait 0.2%
+08:39:57   it 1200/1241 loss 0.0787 cls 0.0468 seg 0.1594 35.1 img/s, data wait 0.2%
+08:40:15 epoch 29 lr 7.3415e-06 train_loss 0.086348 train_cls_loss 0.05414 train_seg_loss 0.16104 seg_counted_cell_frac 0.80271 val_loss 0.1096 val_loss5 0.12292 acc 79.437 qwk 0.94844 qwk_k 0.94749 qwk_r 0.93664 train_s 212.2 val_s 10.5 epoch_s 222.7 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.5 gpu_util_mean 96.1 gpu_mem_max_mb 22388 max_alloc_gb 17.05
+08:40:50   it 200/1241 loss 0.0875 cls 0.0568 seg 0.1535 34.8 img/s, data wait 0.6%
+08:41:24   it 400/1241 loss 0.0822 cls 0.0510 seg 0.1560 35.0 img/s, data wait 0.4%
+08:41:58   it 600/1241 loss 0.0797 cls 0.0476 seg 0.1603 35.0 img/s, data wait 0.3%
+08:42:32   it 800/1241 loss 0.0833 cls 0.0512 seg 0.1605 35.1 img/s, data wait 0.2%
+08:43:06   it 1000/1241 loss 0.0858 cls 0.0533 seg 0.1625 35.1 img/s, data wait 0.2%
+08:43:40   it 1200/1241 loss 0.0779 cls 0.0459 seg 0.1601 35.1 img/s, data wait 0.2%
+08:43:58 epoch 30 lr 3.2779e-06 train_loss 0.084779 train_cls_loss 0.052824 train_seg_loss 0.15977 seg_counted_cell_frac 0.80421 val_loss 0.10881 val_loss5 0.12168 acc 79.649 qwk 0.9503 qwk_k 0.95124 qwk_r 0.93755 train_s 212 val_s 10.5 epoch_s 222.6 train_img_per_s 35.1 gpu_img_per_s 35.2 data_wait_s 0.4 data_wait_pct 0.2 val_data_wait_pct 1.2 gpu_util_mean 96.1 gpu_mem_max_mb 22388 max_alloc_gb 17.05
