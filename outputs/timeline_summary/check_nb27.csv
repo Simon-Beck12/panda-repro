@@ -1,0 +1,12 @@
+key,recorded,csv_value,csv_rounded,csv_ok,doc,doc_ok,notebook_ok
+C0,0.8925,0.8925051929335934,0.8925,True,final_summary,True,True
+C1,0.8933,0.8932835812374214,0.8933,True,final_summary,True,True
+final_1,0.9011,0.9010860630385986,0.9011,True,final_summary,True,True
+final_2,0.8968,0.896772908056671,0.8968,True,final_summary,True,True
+(a),0.9035,0.9035147538589592,0.9035,True,final_summary,True,True
+(b),0.9062,0.9061556330409513,0.9062,True,final_summary,True,True
+Kaggle (a) public,0.89672,0.89672,0.89672,True,final_summary,True,True
+Kaggle (a) private,0.93131,0.93131,0.93131,True,final_summary,True,True
+Kaggle (b) public,0.89574,0.89574,0.89574,True,final_summary,True,True
+Kaggle (b) private,0.92581,0.92581,0.92581,True,final_summary,True,True
+분할 보조,0.8991,0.8991388421622971,0.8991,True,experiment_log,True,True
