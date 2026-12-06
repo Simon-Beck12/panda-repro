@@ -121,15 +121,22 @@ def parse_experiment_log(path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+STAGE_BY_MAJOR = {0: "데이터 준비", 1: "데이터 준비", 2: "데이터 준비", 3: "Model 1", 4: "Model 2·노이즈 제거",
+                  5: "앙상블·Kaggle 제출", 6: "앙상블·Kaggle 제출", 7: "앙상블·Kaggle 제출",
+                  8: "오차 검토", 9: "추가 실험",
+                  10: "앙상블·Kaggle 제출"}  # 10 = whole-project summary notebook, grouped with 7 (final summary document)
+
+
 def stage_category(step: str) -> str:
+    """Stage group from the leading step number of an experiment_log row. Unknown numbers raise instead of
+    falling back silently, so a new stage cannot be painted with the wrong color."""
     s = step.strip()
     if s.startswith("기록"):
         return "데이터 준비"
     m = re.match(r"^(\d+)", s)
-    major = int(m.group(1)) if m else -1
-    return {0: "데이터 준비", 1: "데이터 준비", 2: "데이터 준비", 3: "Model 1", 4: "Model 2·노이즈 제거",
-            5: "앙상블·Kaggle 제출", 6: "앙상블·Kaggle 제출", 7: "앙상블·Kaggle 제출",
-            8: "오차 검토", 9: "추가 실험"}.get(major, "데이터 준비")
+    if not m or int(m.group(1)) not in STAGE_BY_MAJOR:
+        raise ValueError(f"no stage group for experiment_log step: {step!r}")
+    return STAGE_BY_MAJOR[int(m.group(1))]
 
 
 def git_time(root, rev: str) -> pd.Timestamp:
@@ -145,10 +152,11 @@ def first_commit(root) -> str:
 
 
 def timeline(log: pd.DataFrame, root) -> pd.DataFrame:
-    """One bar per log row: from the previous row's commit time (first row: the first commit) to its own commit time.
-    Rows sharing one commit share the same bar span."""
+    """One bar per log row, rows ordered by commit time: from the previous row's commit time (first row: the first
+    commit) to its own commit time. Rows sharing one commit share the same bar span."""
     t = log.copy()
     t["end"] = [git_time(root, c) for c in t.commit]
+    t = t.sort_values("end", kind="stable").reset_index(drop=True)  # retroactive rows sit by date, not commit
     t["category"] = t.step.map(stage_category)
     prev, start = git_time(root, first_commit(root)), []
     last_end = None

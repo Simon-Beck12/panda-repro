@@ -29,6 +29,14 @@ def test_stage_category():
     assert ts.stage_category("9-5 디버깅") == "추가 실험"
 
 
+def test_stage_category_summary_and_retro_rows():
+    assert ts.stage_category("10 전체 타임라인·단계별 요약 노트북") == "앙상블·Kaggle 제출"
+    assert ts.stage_category("10-1 노트북 27 수정") == ts.stage_category("7 최종 요약 문서")
+    assert ts.stage_category("2-5 마스크 EDA (노트북 22, 소급 기록)") == "데이터 준비"
+    with pytest.raises(ValueError):
+        ts.stage_category("11 새 단계")
+
+
 def test_signed_format_uses_typographic_minus():
     assert ts.sg(-0.00264) == "−0.0026" and ts.sg(0.0102) == "+0.0102" and ts.sg(-0.00769, 5) == "−0.00769"
 
