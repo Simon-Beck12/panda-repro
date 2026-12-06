@@ -1,0 +1,51 @@
+{
+ "a": "outputs/model2_drop/drop_cancer_free_fold0_seed1222_ep1_tissue_a",
+ "b": "outputs/model2_drop/drop_cancer_free_fold0_seed1222_ep1_tissue_b",
+ "config_equal": false,
+ "metrics_a": {
+  "epoch": 1.0,
+  "lr": 3e-05,
+  "train_loss": 0.424456579712522,
+  "val_loss": 0.277221446874824,
+  "val_loss5": 0.28286105169169007,
+  "acc": 49.059645351961315,
+  "qwk": 0.8032987701014069,
+  "qwk_k": 0.7824656108780507,
+  "qwk_r": 0.7638346561215625
+ },
+ "metrics_b": {
+  "epoch": 1.0,
+  "lr": 3e-05,
+  "train_loss": 0.424456579712522,
+  "val_loss": 0.277221446874824,
+  "val_loss5": 0.28286105169169007,
+  "acc": 49.059645351961315,
+  "qwk": 0.8032987701014069,
+  "qwk_k": 0.7824656108780507,
+  "qwk_r": 0.7638346561215625
+ },
+ "metrics_equal": true,
+ "oof_rows": 1861,
+ "oof_equal": true,
+ "max_abs_logit_diff": 0.0,
+ "n_pred_changed": 0,
+ "n_tensors": 513,
+ "n_tensors_different": 0,
+ "max_abs_weight_diff": 0.0,
+ "epoch_s": [
+  239.6,
+  240.1
+ ],
+ "train_img_per_s": [
+  33.1,
+  33.0
+ ],
+ "data_wait_pct": [
+  0.2,
+  0.2
+ ],
+ "gpu_mem_max_mb": [
+  23290.0,
+  22923.0
+ ]
+}

@@ -1,0 +1,20 @@
+18:50:59 final_2_drop_cancer_free fold 4 seed 1222: train 7479 (7425 with mask) / valid 1849 -> /home/beck/바탕화면/Kaggle/PANDA/outputs/model2_drop/drop_cancer_free_fold4_seed1222_ep30
+18:50:59 git 4fce7f5 uncommitted changes: False (tracked 0, untracked code 0, untracked outputs 77)
+18:51:01 wandb run: model2_drop_cancer_free/drop_cancer_free_fold4_seed1222_ep30 (https://forge.coreweave.com/wandb/beckpro/panda-repro/runs/qlnr2cbr)
+18:51:46   it 200/1246 loss 0.5473 26.6 img/s, data wait 0.8%
+18:52:23   it 400/1246 loss 0.4734 29.4 img/s, data wait 0.5%
+18:53:00   it 600/1246 loss 0.3966 30.4 img/s, data wait 0.4%
+18:53:36   it 800/1246 loss 0.3784 31.0 img/s, data wait 0.3%
+18:54:13   it 1000/1246 loss 0.3615 31.3 img/s, data wait 0.3%
+18:54:50   it 1200/1246 loss 0.3299 31.5 img/s, data wait 0.2%
+18:55:14 epoch 1 lr 3e-05 train_loss 0.4222 val_loss 0.26242 val_loss5 0.27193 acc 48.891 qwk 0.81127 qwk_k 0.78007 qwk_r 0.78534 train_s 236.7 val_s 15.1 epoch_s 251.8 train_img_per_s 31.6 gpu_img_per_s 31.7 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 1.9 gpu_util_mean 93.2 gpu_mem_max_mb 23066 max_alloc_gb 17.02
+18:55:50   it 200/1246 loss 0.3587 32.5 img/s, data wait 0.9%
+18:56:27   it 400/1246 loss 0.3527 32.5 img/s, data wait 0.5%
+18:57:04   it 600/1246 loss 0.2921 32.6 img/s, data wait 0.4%
+18:57:41   it 800/1246 loss 0.2871 32.6 img/s, data wait 0.3%
+18:58:17   it 1000/1246 loss 0.2701 32.6 img/s, data wait 0.3%
+18:58:53   it 1200/1246 loss 0.2821 32.8 img/s, data wait 0.2%
+18:59:13 epoch 2 lr 0.0003 train_loss 0.30963 val_loss 0.24202 val_loss5 0.2581 acc 60.141 qwk 0.8094 qwk_k 0.8006 qwk_r 0.77069 train_s 227.7 val_s 11.6 epoch_s 239.3 train_img_per_s 32.8 gpu_img_per_s 32.9 data_wait_s 0.5 data_wait_pct 0.2 val_data_wait_pct 2.9 gpu_util_mean 97.3 gpu_mem_max_mb 23299 max_alloc_gb 17.02
+18:59:51   it 200/1246 loss 0.2384 31.9 img/s, data wait 0.5%
+19:00:29   it 400/1246 loss 0.2530 31.8 img/s, data wait 0.3%
+19:01:07   it 600/1246 loss 0.2381 31.7 img/s, data wait 0.2%
